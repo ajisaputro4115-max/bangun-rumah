@@ -66,6 +66,11 @@
     .stat-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px; }
     .stat-label { font-size: 11px; color: var(--muted); }
     .stat-val { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+    .total-est-box {
+      background: #fef3c7; border: 1.5px solid #d97706; border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 800; color: var(--primary-dark); font-size: 13px;
+    }
     .item-card {
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
       margin-bottom: 8px; background: #fff;
@@ -203,136 +208,100 @@
       <div id="statusMsg"></div>
     </div>
 
-    <!-- TAB 3: KALKULATOR MATERIAL -->
+    <!-- TAB 3: KALKULATOR MATERIAL + HARGA BOYOLALI -->
     <div id="tab-kalkulator" class="hidden">
+      <div class="card" style="background:#fffbeb;border-color:#fde68a;">
+        <strong style="font-size:13px;color:var(--primary-dark);">Patokan Harga Area Boyolali (Bisa Diedit)</strong>
+        <div class="row-2">
+          <div><label>Batu Belah / truk</label><input type="number" id="pBatuTruk" value="1400000" oninput="hitungMaterial()" /></div>
+          <div><label>Pasir Pasang / truk</label><input type="number" id="pPasirTruk" value="1600000" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-3">
+          <div><label>Semen / sak</label><input type="number" id="pSemenSak" value="58000" oninput="hitungMaterial()" /></div>
+          <div><label>Besi Utama / btg</label><input type="number" id="pBesiUtama" value="75000" oninput="hitungMaterial()" /></div>
+          <div><label>Besi Begel / btg</label><input type="number" id="pBesiBegel" value="35000" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-3">
+          <div><label>Bata Merah / bh</label><input type="number" id="pBata" value="850" oninput="hitungMaterial()" /></div>
+          <div><label>Hebel 10cm / m³</label><input type="number" id="pHebelM3" value="650000" oninput="hitungMaterial()" /></div>
+          <div><label>Keramik / dus</label><input type="number" id="pKeramikDus" value="60000" oninput="hitungMaterial()" /></div>
+        </div>
+      </div>
+
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Fondasi Batu Belah</strong>
         <div class="row-2">
-          <div>
-            <label>Total Panjang Fondasi (m)</label>
-            <input type="number" id="kPanjang" value="72" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Tinggi Fondasi (m)</label>
-            <input type="number" step="0.1" id="kTinggi" value="0.7" oninput="hitungMaterial()" />
-          </div>
+          <div><label>Total Panjang (m)</label><input type="number" id="kPanjang" value="72" oninput="hitungMaterial()" /></div>
+          <div><label>Tinggi Fondasi (m)</label><input type="number" step="0.1" id="kTinggi" value="0.7" oninput="hitungMaterial()" /></div>
         </div>
         <div class="row-2">
-          <div>
-            <label>Lebar Atas (m)</label>
-            <input type="number" step="0.05" id="kAtas" value="0.3" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Lebar Bawah (m)</label>
-            <input type="number" step="0.05" id="kBawah" value="0.6" oninput="hitungMaterial()" />
-          </div>
+          <div><label>Lebar Atas (m)</label><input type="number" step="0.05" id="kAtas" value="0.3" oninput="hitungMaterial()" /></div>
+          <div><label>Lebar Bawah (m)</label><input type="number" step="0.05" id="kBawah" value="0.6" oninput="hitungMaterial()" /></div>
         </div>
         <div class="row-2">
-          <div>
-            <label>Kapasitas 1 Truk (m³)</label>
-            <input type="number" step="0.5" id="kTrukCap" value="6" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Ukuran Semen (kg/sak)</label>
-            <input type="number" id="kSemenKg" value="40" oninput="hitungMaterial()" />
-          </div>
+          <div><label>Kapasitas 1 Truk (m³)</label><input type="number" step="0.5" id="kTrukCap" value="6" oninput="hitungMaterial()" /></div>
+          <div><label>Ukuran Semen (kg/sak)</label><input type="number" id="kSemenKg" value="40" oninput="hitungMaterial()" /></div>
         </div>
-
-        <div class="stat-grid" style="margin-top:12px;">
-          <div class="stat-box">
-            <div class="stat-label">Volume Fondasi</div>
-            <div class="stat-val" id="resVolFondasi">0 m³</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Batu Belah</div>
-            <div class="stat-val" id="resBatu">0 m³ (0 truk)</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Pasir Pasang</div>
-            <div class="stat-val" id="resPasir">0 m³ (0 truk)</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Semen</div>
-            <div class="stat-val" id="resSemen">0 sak</div>
-          </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Volume Fondasi</div><div class="stat-val" id="resVolFondasi">0 m³</div></div>
+          <div class="stat-box"><div class="stat-label">Batu Belah</div><div class="stat-val" id="resBatu">0 m³ (0 truk)</div></div>
+          <div class="stat-box"><div class="stat-label">Pasir Pasang</div><div class="stat-val" id="resPasir">0 m³ (0 truk)</div></div>
+          <div class="stat-box"><div class="stat-label">Semen Fondasi</div><div class="stat-val" id="resSemen">0 sak</div></div>
+        </div>
+        <div class="total-est-box">
+          <span>Estimasi Biaya Fondasi</span>
+          <span id="costFondasi">Rp 0</span>
         </div>
       </div>
 
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Sloof / Besi</strong>
         <div class="row-2">
-          <div>
-            <label>Panjang Total Sloof (m)</label>
-            <input type="number" id="kSloofP" value="72" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Jumlah Besi Utama</label>
-            <input type="number" id="kBesiQty" value="4" oninput="hitungMaterial()" />
-          </div>
+          <div><label>Panjang Total Sloof (m)</label><input type="number" id="kSloofP" value="72" oninput="hitungMaterial()" /></div>
+          <div><label>Jumlah Besi Utama</label><input type="number" id="kBesiQty" value="4" oninput="hitungMaterial()" /></div>
         </div>
-        <div class="stat-grid" style="margin-top:10px;">
-          <div class="stat-box">
-            <div class="stat-label">Besi Utama (12m/btg)</div>
-            <div class="stat-val" id="resBesiUtama">0 btg</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Besi Begel (jarak 15cm)</div>
-            <div class="stat-val" id="resBegel">0 btg</div>
-          </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Besi Utama (12m/btg)</div><div class="stat-val" id="resBesiUtama">0 btg</div></div>
+          <div class="stat-box"><div class="stat-label">Besi Begel (jarak 15cm)</div><div class="stat-val" id="resBegel">0 btg</div></div>
+        </div>
+        <div class="total-est-box">
+          <span>Estimasi Biaya Besi</span>
+          <span id="costBesi">Rp 0</span>
         </div>
       </div>
 
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Dinding (Bata / Hebel)</strong>
         <div class="row-2">
-          <div>
-            <label>Total Panjang Dinding (m)</label>
-            <input type="number" id="kDindingP" value="65" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Tinggi Dinding (m)</label>
-            <input type="number" step="0.1" id="kDindingT" value="3.5" oninput="hitungMaterial()" />
-          </div>
+          <div><label>Total Panjang Dinding (m)</label><input type="number" id="kDindingP" value="65" oninput="hitungMaterial()" /></div>
+          <div><label>Tinggi Dinding (m)</label><input type="number" step="0.1" id="kDindingT" value="3.5" oninput="hitungMaterial()" /></div>
         </div>
         <div class="row-2">
-          <div>
-            <label>Luas Pintu & Jendela (m²)</label>
-            <input type="number" step="0.5" id="kBukaan" value="15" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Luas Bersih Dinding</label>
-            <input type="text" id="resLuasDinding" readonly style="background:#f1f5f9;font-weight:700;" />
+          <div><label>Luas Pintu & Jendela (m²)</label><input type="number" step="0.5" id="kBukaan" value="15" oninput="hitungMaterial()" /></div>
+          <div><label>Pilih Jenis Dinding</label>
+            <select id="kJenisDinding" onchange="hitungMaterial()">
+              <option value="bata">Bata Merah</option>
+              <option value="hebel" selected>Hebel 10cm</option>
+            </select>
           </div>
         </div>
-        <div class="stat-grid" style="margin-top:10px;">
-          <div class="stat-box">
-            <div class="stat-label">Jika Bata Merah (±70/m²)</div>
-            <div class="stat-val" id="resBata">0 bh</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Jika Hebel 10cm (±8,3/m²)</div>
-            <div class="stat-val" id="resHebel">0 bh (0 m³)</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Semen Pasang Bata</div>
-            <div class="stat-val" id="resSemenBata">0 sak</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Pasir Pasang Dinding</div>
-            <div class="stat-val" id="resPasirBata">0 m³</div>
-          </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Bata Merah (±70/m²)</div><div class="stat-val" id="resBata">0 bh</div></div>
+          <div class="stat-box"><div class="stat-label">Hebel 10cm (±8,3/m²)</div><div class="stat-val" id="resHebel">0 bh (0 m³)</div></div>
+          <div class="stat-box"><div class="stat-label">Semen Pasang</div><div class="stat-val" id="resSemenBata">0 sak</div></div>
+          <div class="stat-box"><div class="stat-label">Pasir Pasang</div><div class="stat-val" id="resPasirBata">0 m³</div></div>
+        </div>
+        <div class="total-est-box">
+          <span>Estimasi Biaya Dinding</span>
+          <span id="costDinding">Rp 0</span>
         </div>
       </div>
 
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Keramik Lantai</strong>
         <div class="row-2">
-          <div>
-            <label>Luas Lantai (m²) — 15×6 = 90</label>
-            <input type="number" id="kLantaiLuas" value="90" oninput="hitungMaterial()" />
-          </div>
-          <div>
-            <label>Ukuran Keramik</label>
+          <div><label>Luas Lantai (m²) — 15×6 = 90</label><input type="number" id="kLantaiLuas" value="90" oninput="hitungMaterial()" /></div>
+          <div><label>Ukuran Keramik</label>
             <select id="kKeramikUk" onchange="hitungMaterial()">
               <option value="1">40×40 cm (isi 6 / 0,96 m²)</option>
               <option value="2" selected>50×50 cm (isi 4 / 1 m²)</option>
@@ -340,16 +309,19 @@
             </select>
           </div>
         </div>
-        <div class="stat-grid" style="margin-top:10px;">
-          <div class="stat-box">
-            <div class="stat-label">Estimasi Dus (+5% cadangan)</div>
-            <div class="stat-val" id="resDusKeramik">0 dus</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Semen Pasang (perkiraan)</div>
-            <div class="stat-val" id="resSemenKeramik">0 sak</div>
-          </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Estimasi Dus (+5% cadangan)</div><div class="stat-val" id="resDusKeramik">0 dus</div></div>
+          <div class="stat-box"><div class="stat-label">Semen Pasang (perkiraan)</div><div class="stat-val" id="resSemenKeramik">0 sak</div></div>
         </div>
+        <div class="total-est-box">
+          <span>Estimasi Biaya Keramik</span>
+          <span id="costKeramik">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="card" style="background:#b45309;color:#fff;border:none;">
+        <div style="font-size:12px;opacity:0.9;">TOTAL ESTIMASI MATERIAL (BELUM TERMASUK TUKANG)</div>
+        <div style="font-size:22px;font-weight:800;margin-top:4px;" id="costGrandTotal">Rp 0</div>
       </div>
     </div>
 
@@ -382,7 +354,7 @@
   let currentUser = null;
   let allData = [];
   let rabTotal = 0;
-  const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  const rp = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
   async function init() {
     document.getElementById('inTgl').value = new Date().toISOString().split('T')[0];
@@ -421,9 +393,7 @@
     if (name === 'kalkulator') hitungMaterial();
   }
 
-  function toggleEditRab() {
-    document.getElementById('editRabBox').classList.toggle('hidden');
-  }
+  function toggleEditRab() { document.getElementById('editRabBox').classList.toggle('hidden'); }
 
   function hitungTotal() {
     const q = Number(document.getElementById('inQty').value || 0);
@@ -432,6 +402,16 @@
   }
 
   function hitungMaterial() {
+    // Harga Satuan Boyolali
+    const pBatuTruk = Number(document.getElementById('pBatuTruk').value || 0);
+    const pPasirTruk = Number(document.getElementById('pPasirTruk').value || 0);
+    const pSemenSak = Number(document.getElementById('pSemenSak').value || 0);
+    const pBesiUtama = Number(document.getElementById('pBesiUtama').value || 0);
+    const pBesiBegel = Number(document.getElementById('pBesiBegel').value || 0);
+    const pBata = Number(document.getElementById('pBata').value || 0);
+    const pHebelM3 = Number(document.getElementById('pHebelM3').value || 0);
+    const pKeramikDus = Number(document.getElementById('pKeramikDus').value || 0);
+
     // --- Fondasi Batu Belah ---
     const p = Number(document.getElementById('kPanjang').value || 0);
     const t = Number(document.getElementById('kTinggi').value || 0);
@@ -444,11 +424,15 @@
     const batuM3 = vol * 1.2;
     const pasirM3 = vol * 0.52;
     const semenSak = Math.ceil((vol * 163) / kgSak);
+    const trukBatu = batuM3 / capTruk;
+    const trukPasir = pasirM3 / capTruk;
+    const costFondasi = (trukBatu * pBatuTruk) + (trukPasir * pPasirTruk) + (semenSak * pSemenSak);
 
     document.getElementById('resVolFondasi').textContent = vol.toFixed(1) + ' m³';
-    document.getElementById('resBatu').textContent = `${batuM3.toFixed(1)} m³ (${(batuM3 / capTruk).toFixed(1)} truk)`;
-    document.getElementById('resPasir').textContent = `${pasirM3.toFixed(1)} m³ (${(pasirM3 / capTruk).toFixed(1)} truk)`;
+    document.getElementById('resBatu').textContent = `${batuM3.toFixed(1)} m³ (${trukBatu.toFixed(1)} truk)`;
+    document.getElementById('resPasir').textContent = `${pasirM3.toFixed(1)} m³ (${trukPasir.toFixed(1)} truk)`;
     document.getElementById('resSemen').textContent = semenSak + ' sak';
+    document.getElementById('costFondasi').textContent = rp(costFondasi);
 
     // --- Sloof / Besi ---
     const pSloof = Number(document.getElementById('kSloofP').value || 0);
@@ -456,27 +440,33 @@
     const besiUtama = Math.ceil((pSloof * qtyBesi) / 11.5);
     const jumlahCincin = Math.ceil(pSloof / 0.15);
     const begelBtg = Math.ceil((jumlahCincin * 0.65) / 12);
+    const costBesi = (besiUtama * pBesiUtama) + (begelBtg * pBesiBegel);
 
     document.getElementById('resBesiUtama').textContent = besiUtama + ' btg';
     document.getElementById('resBegel').textContent = begelBtg + ' btg';
+    document.getElementById('costBesi').textContent = rp(costBesi);
 
     // --- Dinding (Bata / Hebel) ---
     const dP = Number(document.getElementById('kDindingP').value || 0);
     const dT = Number(document.getElementById('kDindingT').value || 0);
     const dBukaan = Number(document.getElementById('kBukaan').value || 0);
     const luasDinding = Math.max(0, (dP * dT) - dBukaan);
+    const jenisDinding = document.getElementById('kJenisDinding').value;
 
     const bataMerah = Math.ceil(luasDinding * 70);
     const hebelBh = Math.ceil(luasDinding * 8.33);
-    const hebelM3 = (hebelBh / 83).toFixed(1);
+    const hebelM3 = hebelBh / 83;
     const semenDindingSak = Math.ceil((luasDinding * 11.5) / kgSak);
-    const pasirDindingM3 = (luasDinding * 0.043).toFixed(1);
+    const pasirDindingM3 = luasDinding * 0.043;
+    const costDinding = jenisDinding === 'bata'
+      ? (bataMerah * pBata) + (semenDindingSak * pSemenSak) + ((pasirDindingM3 / capTruk) * pPasirTruk)
+      : (hebelM3 * pHebelM3) + (semenDindingSak * 0.5 * pSemenSak);
 
-    document.getElementById('resLuasDinding').value = luasDinding.toFixed(1) + ' m²';
     document.getElementById('resBata').textContent = bataMerah.toLocaleString('id-ID') + ' bh';
-    document.getElementById('resHebel').textContent = `${hebelBh.toLocaleString('id-ID')} bh (${hebelM3} m³)`;
+    document.getElementById('resHebel').textContent = `${hebelBh.toLocaleString('id-ID')} bh (${hebelM3.toFixed(1)} m³)`;
     document.getElementById('resSemenBata').textContent = semenDindingSak + ' sak';
-    document.getElementById('resPasirBata').textContent = pasirDindingM3 + ' m³';
+    document.getElementById('resPasirBata').textContent = pasirDindingM3.toFixed(1) + ' m³';
+    document.getElementById('costDinding').textContent = rp(costDinding);
 
     // --- Keramik Lantai ---
     const luasLantai = Number(document.getElementById('kLantaiLuas').value || 0);
@@ -484,9 +474,14 @@
     const luasPerDus = uk === '1' ? 0.96 : (uk === '2' ? 1.0 : 1.44);
     const dusKeramik = Math.ceil((luasLantai * 1.05) / luasPerDus);
     const semenKeramikSak = Math.ceil((luasLantai * 10) / kgSak);
+    const costKeramik = (dusKeramik * pKeramikDus) + (semenKeramikSak * pSemenSak);
 
     document.getElementById('resDusKeramik').textContent = dusKeramik + ' dus';
     document.getElementById('resSemenKeramik').textContent = semenKeramikSak + ' sak';
+    document.getElementById('costKeramik').textContent = rp(costKeramik);
+
+    // --- Grand Total ---
+    document.getElementById('costGrandTotal').textContent = rp(costFondasi + costBesi + costDinding + costKeramik);
   }
 
   async function loadAll() {
@@ -607,6 +602,3 @@
 </body>
 </html>
 
-    
-  
-  
