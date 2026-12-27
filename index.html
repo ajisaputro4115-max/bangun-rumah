@@ -208,7 +208,7 @@
       <div id="statusMsg"></div>
     </div>
 
-    <!-- TAB 3: KALKULATOR MATERIAL + HARGA BOYOLALI -->
+    <!-- TAB 3: KALKULATOR MATERIAL + TUKANG (BOYOLALI) -->
     <div id="tab-kalkulator" class="hidden">
       <div class="card" style="background:#fffbeb;border-color:#fde68a;">
         <strong style="font-size:13px;color:var(--primary-dark);">Patokan Harga Area Boyolali (Bisa Diedit)</strong>
@@ -319,9 +319,51 @@
         </div>
       </div>
 
+      <!-- KALKULATOR TUKANG HARIAN & BORONGAN -->
+      <div class="card">
+        <strong style="font-size:14px;">Kalkulator Upah Tukang (Harian & Borongan)</strong>
+        <label>Sistem Upah</label>
+        <select id="kSistemTukang" onchange="hitungMaterial()">
+          <option value="harian">Tukang Harian</option>
+          <option value="borongan_tenaga">Borongan Tenaga Saja (per m²)</option>
+          <option value="borongan_full">Borongan Terima Beres (Tenaga + Material)</option>
+        </select>
+
+        <div id="boxHarian">
+          <div class="row-2">
+            <div><label>Jml Tukang</label><input type="number" id="tJmlTukang" value="2" oninput="hitungMaterial()" /></div>
+            <div><label>Upah Tukang / hari</label><input type="number" id="tUpahTukang" value="140000" oninput="hitungMaterial()" /></div>
+          </div>
+          <div class="row-2">
+            <div><label>Jml Laden / Kernet</label><input type="number" id="tJmlLaden" value="2" oninput="hitungMaterial()" /></div>
+            <div><label>Upah Laden / hari</label><input type="number" id="tUpahLaden" value="100000" oninput="hitungMaterial()" /></div>
+          </div>
+          <label>Perkiraan Lama Kerja (hari)</label>
+          <input type="number" id="tHari" value="14" oninput="hitungMaterial()" />
+        </div>
+
+        <div id="boxBorongan" class="hidden">
+          <div class="row-2">
+            <div><label>Luas Bangunan (m²)</label><input type="number" id="bLuas" value="90" oninput="hitungMaterial()" /></div>
+            <div><label>Harga Borongan / m²</label><input type="number" id="bHargaM2" value="1200000" oninput="hitungMaterial()" /></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+            Patokan umum Boyolali: Tenaga saja ±Rp 1,0–1,4 jt/m² | Terima beres ±Rp 3,2–4,0 jt/m².
+          </div>
+        </div>
+
+        <div class="total-est-box">
+          <span id="lblCostTukang">Estimasi Upah Harian</span>
+          <span id="costTukang">Rp 0</span>
+        </div>
+      </div>
+
       <div class="card" style="background:#b45309;color:#fff;border:none;">
-        <div style="font-size:12px;opacity:0.9;">TOTAL ESTIMASI MATERIAL (BELUM TERMASUK TUKANG)</div>
-        <div style="font-size:22px;font-weight:800;margin-top:4px;" id="costGrandTotal">Rp 0</div>
+        <div style="font-size:11px;opacity:0.9;">ESTIMASI MATERIAL (FONDASI + BESI + DINDING + KERAMIK)</div>
+        <div style="font-size:16px;font-weight:700;margin-top:2px;" id="costMatTotal">Rp 0</div>
+        <div style="border-top:1px solid rgba(255,255,255,0.3);margin:8px 0;"></div>
+        <div style="font-size:11px;opacity:0.9;" id="lblGrandTotal">TOTAL ESTIMASI (MATERIAL + UPAH TUKANG)</div>
+        <div style="font-size:22px;font-weight:800;margin-top:2px;" id="costGrandTotal">Rp 0</div>
       </div>
     </div>
 
@@ -402,7 +444,6 @@
   }
 
   function hitungMaterial() {
-    // Harga Satuan Boyolali
     const pBatuTruk = Number(document.getElementById('pBatuTruk').value || 0);
     const pPasirTruk = Number(document.getElementById('pPasirTruk').value || 0);
     const pSemenSak = Number(document.getElementById('pSemenSak').value || 0);
@@ -446,7 +487,7 @@
     document.getElementById('resBegel').textContent = begelBtg + ' btg';
     document.getElementById('costBesi').textContent = rp(costBesi);
 
-    // --- Dinding (Bata / Hebel) ---
+    // --- Dinding ---
     const dP = Number(document.getElementById('kDindingP').value || 0);
     const dT = Number(document.getElementById('kDindingT').value || 0);
     const dBukaan = Number(document.getElementById('kBukaan').value || 0);
@@ -468,7 +509,7 @@
     document.getElementById('resPasirBata').textContent = pasirDindingM3.toFixed(1) + ' m³';
     document.getElementById('costDinding').textContent = rp(costDinding);
 
-    // --- Keramik Lantai ---
+    // --- Keramik ---
     const luasLantai = Number(document.getElementById('kLantaiLuas').value || 0);
     const uk = document.getElementById('kKeramikUk').value;
     const luasPerDus = uk === '1' ? 0.96 : (uk === '2' ? 1.0 : 1.44);
@@ -480,8 +521,48 @@
     document.getElementById('resSemenKeramik').textContent = semenKeramikSak + ' sak';
     document.getElementById('costKeramik').textContent = rp(costKeramik);
 
-    // --- Grand Total ---
-    document.getElementById('costGrandTotal').textContent = rp(costFondasi + costBesi + costDinding + costKeramik);
+    const totalMaterial = costFondasi + costBesi + costDinding + costKeramik;
+    document.getElementById('costMatTotal').textContent = rp(totalMaterial);
+
+    // --- Upah Tukang (Harian / Borongan) ---
+    const sistem = document.getElementById('kSistemTukang').value;
+    const boxHarian = document.getElementById('boxHarian');
+    const boxBorongan = document.getElementById('boxBorongan');
+    let costTukang = 0;
+
+    if (sistem === 'harian') {
+      boxHarian.classList.remove('hidden');
+      boxBorongan.classList.add('hidden');
+      const jT = Number(document.getElementById('tJmlTukang').value || 0);
+      const uT = Number(document.getElementById('tUpahTukang').value || 0);
+      const jL = Number(document.getElementById('tJmlLaden').value || 0);
+      const uL = Number(document.getElementById('tUpahLaden').value || 0);
+      const hari = Number(document.getElementById('tHari').value || 0);
+      costTukang = ((jT * uT) + (jL * uL)) * hari;
+      document.getElementById('lblCostTukang').textContent = `Estimasi Upah Harian (${hari} hari)`;
+      document.getElementById('lblGrandTotal').textContent = 'TOTAL ESTIMASI (MATERIAL + UPAH HARIAN)';
+      document.getElementById('costGrandTotal').textContent = rp(totalMaterial + costTukang);
+    } else {
+      boxHarian.classList.add('hidden');
+      boxBorongan.classList.remove('hidden');
+      const bLuas = Number(document.getElementById('bLuas').value || 0);
+      const bHargaEl = document.getElementById('bHargaM2');
+      if (sistem === 'borongan_tenaga' && bHargaEl.value === '3500000') bHargaEl.value = 1200000;
+      if (sistem === 'borongan_full' && bHargaEl.value === '1200000') bHargaEl.value = 3500000;
+      const bHarga = Number(bHargaEl.value || 0);
+      costTukang = bLuas * bHarga;
+
+      if (sistem === 'borongan_tenaga') {
+        document.getElementById('lblCostTukang').textContent = 'Estimasi Borongan Tenaga';
+        document.getElementById('lblGrandTotal').textContent = 'TOTAL ESTIMASI (MATERIAL + BORONGAN TENAGA)';
+        document.getElementById('costGrandTotal').textContent = rp(totalMaterial + costTukang);
+      } else {
+        document.getElementById('lblCostTukang').textContent = 'Estimasi Borongan Terima Beres';
+        document.getElementById('lblGrandTotal').textContent = 'TOTAL BORONGAN (SUDAH TERMASUK MATERIAL)';
+        document.getElementById('costGrandTotal').textContent = rp(costTukang);
+      }
+    }
+    document.getElementById('costTukang').textContent = rp(costTukang);
   }
 
   async function loadAll() {
