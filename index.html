@@ -94,15 +94,18 @@
 </header>
 
 <div class="container">
-  <!-- LOGIN -->
+  <!-- LOGIN & DAFTAR -->
   <div id="authView" class="card">
-    <h2 style="margin-top:0;font-size:17px;">Login Akun</h2>
-    <p style="font-size:12px;color:var(--muted);margin-top:-6px;">Gunakan akun Supabase yang sama dengan aplikasi lainnya.</p>
+    <h2 style="margin-top:0;font-size:17px;">Login / Daftar Akun</h2>
+    <p style="font-size:12px;color:var(--muted);margin-top:-6px;">Data tersimpan aman & terpisah untuk setiap akun.</p>
     <label>Email</label>
     <input type="email" id="authEmail" placeholder="nama@email.com" />
-    <label>Password</label>
+    <label>Password (min. 6 karakter)</label>
     <input type="password" id="authPass" placeholder="••••••••" />
-    <button class="btn btn-primary" onclick="login()">Masuk</button>
+    <div class="row-2" style="margin-top:12px;">
+      <button class="btn btn-primary" style="margin-top:0;" onclick="login()">Masuk</button>
+      <button class="btn" style="margin-top:0;background:#e2e8f0;color:var(--text);" onclick="daftar()">Daftar Baru</button>
+    </div>
     <div id="authMsg" style="font-size:12px;color:var(--danger);margin-top:8px;text-align:center;"></div>
   </div>
 
@@ -210,6 +213,28 @@
 
     <!-- TAB 3: KALKULATOR MATERIAL + TUKANG (BOYOLALI) -->
     <div id="tab-kalkulator" class="hidden">
+      <div class="card" style="background:#f1f5f9;border-color:#cbd5e1;">
+        <strong style="font-size:13px;">Pilih Tipe / Ukuran Bangunan (Preset Cepat)</strong>
+        <select id="kPresetUkuran" onchange="terapkanPreset()" style="margin-top:6px;font-weight:600;background:#fff;">
+          <option value="21">Tipe 21 (3,5m × 6m)</option>
+          <option value="27">Tipe 27 (4,5m × 6m)</option>
+          <option value="36">Tipe 36 (6m × 6m)</option>
+          <option value="45">Tipe 45 (7,5m × 6m)</option>
+          <option value="54">Tipe 54 (9m × 6m)</option>
+          <option value="60">Tipe 60 (10m × 6m)</option>
+          <option value="70">Tipe 70 (10m × 7m)</option>
+          <option value="72">Tipe 72 (12m × 6m)</option>
+          <option value="84">Tipe 84 (14m × 6m)</option>
+          <option value="90" selected>Tipe 90 (15m × 6m — Denah Saat Ini)</option>
+          <option value="100">Tipe 100 (12,5m × 8m)</option>
+          <option value="120">Tipe 120 (15m × 8m)</option>
+          <option value="custom">Custom (Edit Manual Sendiri)</option>
+        </select>
+        <div style="font-size:11px;color:var(--muted);margin-top:5px;">
+          Pilih tipe untuk mengisi otomatis panjang fondasi, sloof, dinding, keramik & luas borongan. Angka tetap bisa diedit manual.
+        </div>
+      </div>
+
       <div class="card" style="background:#fffbeb;border-color:#fde68a;">
         <strong style="font-size:13px;color:var(--primary-dark);">Patokan Harga Area Boyolali (Bisa Diedit)</strong>
         <div class="row-2">
@@ -411,10 +436,36 @@
   async function login() {
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPass').value;
+    const msg = document.getElementById('authMsg');
+    msg.style.color = 'var(--danger)';
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return document.getElementById('authMsg').textContent = 'Login gagal: ' + error.message;
+    if (error) return msg.textContent = 'Login gagal: ' + error.message;
     currentUser = data.user;
     showApp();
+  }
+
+  async function daftar() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPass').value;
+    const msg = document.getElementById('authMsg');
+    if (!email || password.length < 6) {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = 'Isi email yang valid & password minimal 6 karakter.';
+      return;
+    }
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = 'Daftar gagal: ' + error.message;
+      return;
+    }
+    if (data.session) {
+      currentUser = data.user;
+      showApp();
+    } else {
+      msg.style.color = 'var(--success)';
+      msg.textContent = 'Berhasil daftar! Cek email untuk verifikasi, lalu klik Masuk.';
+    }
   }
 
   document.getElementById('btnLogout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
@@ -441,6 +492,38 @@
     const q = Number(document.getElementById('inQty').value || 0);
     const h = Number(document.getElementById('inHarga').value || 0);
     document.getElementById('inTotal').value = Math.round(q * h);
+  }
+
+  function terapkanPreset() {
+    const val = document.getElementById('kPresetUkuran').value;
+    if (val === 'custom') return;
+
+    const presets = {
+      '21':  { p: 24, d: 22, l: 21,  b: 5  },
+      '27':  { p: 28, d: 25, l: 27,  b: 6  },
+      '36':  { p: 36, d: 32, l: 36,  b: 8  },
+      '45':  { p: 42, d: 38, l: 45,  b: 10 },
+      '54':  { p: 48, d: 44, l: 54,  b: 11 },
+      '60':  { p: 52, d: 47, l: 60,  b: 12 },
+      '70':  { p: 58, d: 52, l: 70,  b: 13 },
+      '72':  { p: 60, d: 54, l: 72,  b: 13 },
+      '84':  { p: 68, d: 61, l: 84,  b: 14 },
+      '90':  { p: 72, d: 65, l: 90,  b: 15 },
+      '100': { p: 76, d: 69, l: 100, b: 17 },
+      '120': { p: 88, d: 80, l: 120, b: 20 }
+    };
+
+    const data = presets[val];
+    if (!data) return;
+
+    document.getElementById('kPanjang').value = data.p;
+    document.getElementById('kSloofP').value = data.p;
+    document.getElementById('kDindingP').value = data.d;
+    document.getElementById('kBukaan').value = data.b;
+    document.getElementById('kLantaiLuas').value = data.l;
+    document.getElementById('bLuas').value = data.l;
+
+    hitungMaterial();
   }
 
   function hitungMaterial() {
