@@ -211,7 +211,7 @@
       <div id="statusMsg"></div>
     </div>
 
-    <!-- TAB 3: KALKULATOR MATERIAL + TUKANG (BOYOLALI) -->
+    <!-- TAB 3: KALKULATOR MATERIAL + TUKANG -->
     <div id="tab-kalkulator" class="hidden">
       <div class="card" style="background:#f1f5f9;border-color:#cbd5e1;">
         <strong style="font-size:13px;">Pilih Tipe / Ukuran Bangunan (Preset Cepat)</strong>
@@ -227,16 +227,26 @@
           <option value="84">Tipe 84 (14m × 6m)</option>
           <option value="90" selected>Tipe 90 (15m × 6m — Denah Saat Ini)</option>
           <option value="100">Tipe 100 (12,5m × 8m)</option>
+          <option value="108">Tipe 108 (18m × 6m)</option>
           <option value="120">Tipe 120 (15m × 8m)</option>
           <option value="custom">Custom (Edit Manual Sendiri)</option>
         </select>
         <div style="font-size:11px;color:var(--muted);margin-top:5px;">
-          Pilih tipe untuk mengisi otomatis panjang fondasi, sloof, dinding, keramik & luas borongan. Angka tetap bisa diedit manual.
+          Pilih tipe untuk mengisi otomatis fondasi, sloof, dinding, keramik & luas borongan. Angka tetap bisa diedit manual.
         </div>
       </div>
 
       <div class="card" style="background:#fffbeb;border-color:#fde68a;">
-        <strong style="font-size:13px;color:var(--primary-dark);">Patokan Harga Area Boyolali (Bisa Diedit)</strong>
+        <strong style="font-size:13px;color:var(--primary-dark);">Patokan Harga per Area (Bisa Diedit)</strong>
+        <label>Pilih Area / Kota</label>
+        <select id="kAreaHarga" onchange="terapkanArea()" style="background:#fff;font-weight:600;margin-bottom:4px;">
+          <option value="boyolali" selected>Boyolali & Sekitarnya</option>
+          <option value="solo">Solo / Sukoharjo / Klaten</option>
+          <option value="semarang">Semarang / Yogyakarta</option>
+          <option value="jatim">Surabaya / Sidoarjo / Malang</option>
+          <option value="jabodetabek">Jabodetabek</option>
+          <option value="custom">Custom (Edit Manual)</option>
+        </select>
         <div class="row-2">
           <div><label>Batu Belah / truk</label><input type="number" id="pBatuTruk" value="1400000" oninput="hitungMaterial()" /></div>
           <div><label>Pasir Pasang / truk</label><input type="number" id="pPasirTruk" value="1600000" oninput="hitungMaterial()" /></div>
@@ -325,7 +335,7 @@
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Keramik Lantai</strong>
         <div class="row-2">
-          <div><label>Luas Lantai (m²) — 15×6 = 90</label><input type="number" id="kLantaiLuas" value="90" oninput="hitungMaterial()" /></div>
+          <div><label id="lblLuasLantai">Luas Lantai (m²) — 15×6 = 90</label><input type="number" id="kLantaiLuas" value="90" oninput="hitungMaterial()" /></div>
           <div><label>Ukuran Keramik</label>
             <select id="kKeramikUk" onchange="hitungMaterial()">
               <option value="1">40×40 cm (isi 6 / 0,96 m²)</option>
@@ -372,7 +382,7 @@
             <div><label>Luas Bangunan (m²)</label><input type="number" id="bLuas" value="90" oninput="hitungMaterial()" /></div>
             <div><label>Harga Borongan / m²</label><input type="number" id="bHargaM2" value="1200000" oninput="hitungMaterial()" /></div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+          <div id="lblInfoBorongan" style="font-size:11px;color:var(--muted);margin-top:6px;">
             Patokan umum Boyolali: Tenaga saja ±Rp 1,0–1,4 jt/m² | Terima beres ±Rp 3,2–4,0 jt/m².
           </div>
         </div>
@@ -422,6 +432,39 @@
   let allData = [];
   let rabTotal = 0;
   const rp = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+
+  const AREA_PRICES = {
+    boyolali: {
+      nama: 'Boyolali',
+      batu: 1400000, pasir: 1600000, semen: 58000, besiU: 75000, besiB: 35000,
+      bata: 850, hebel: 650000, keramik: 60000, tukang: 140000, laden: 100000,
+      borT: 1200000, borF: 3500000, info: 'Tenaga saja ±Rp 1,0–1,4 jt/m² | Terima beres ±Rp 3,2–4,0 jt/m²'
+    },
+    solo: {
+      nama: 'Solo / Sukoharjo / Klaten',
+      batu: 1500000, pasir: 1700000, semen: 60000, besiU: 78000, besiB: 36000,
+      bata: 900, hebel: 680000, keramik: 62000, tukang: 150000, laden: 110000,
+      borT: 1300000, borF: 3700000, info: 'Tenaga saja ±Rp 1,1–1,5 jt/m² | Terima beres ±Rp 3,4–4,2 jt/m²'
+    },
+    semarang: {
+      nama: 'Semarang / Yogyakarta',
+      batu: 1600000, pasir: 1850000, semen: 62000, besiU: 80000, besiB: 38000,
+      bata: 950, hebel: 700000, keramik: 65000, tukang: 160000, laden: 120000,
+      borT: 1400000, borF: 3900000, info: 'Tenaga saja ±Rp 1,2–1,6 jt/m² | Terima beres ±Rp 3,6–4,5 jt/m²'
+    },
+    jatim: {
+      nama: 'Surabaya / Sidoarjo / Malang',
+      batu: 1650000, pasir: 1900000, semen: 63000, besiU: 82000, besiB: 39000,
+      bata: 950, hebel: 720000, keramik: 65000, tukang: 165000, laden: 125000,
+      borT: 1450000, borF: 4000000, info: 'Tenaga saja ±Rp 1,2–1,7 jt/m² | Terima beres ±Rp 3,7–4,6 jt/m²'
+    },
+    jabodetabek: {
+      nama: 'Jabodetabek',
+      batu: 2100000, pasir: 2300000, semen: 68000, besiU: 88000, besiB: 42000,
+      bata: 1100, hebel: 780000, keramik: 75000, tukang: 190000, laden: 140000,
+      borT: 1700000, borF: 4800000, info: 'Tenaga saja ±Rp 1,5–2,0 jt/m² | Terima beres ±Rp 4,5–5,5 jt/m²'
+    }
+  };
 
   async function init() {
     document.getElementById('inTgl').value = new Date().toISOString().split('T')[0];
@@ -494,28 +537,56 @@
     document.getElementById('inTotal').value = Math.round(q * h);
   }
 
+  function terapkanArea() {
+    const key = document.getElementById('kAreaHarga').value;
+    if (key === 'custom') return;
+    const a = AREA_PRICES[key];
+    if (!a) return;
+    document.getElementById('pBatuTruk').value = a.batu;
+    document.getElementById('pPasirTruk').value = a.pasir;
+    document.getElementById('pSemenSak').value = a.semen;
+    document.getElementById('pBesiUtama').value = a.besiU;
+    document.getElementById('pBesiBegel').value = a.besiB;
+    document.getElementById('pBata').value = a.bata;
+    document.getElementById('pHebelM3').value = a.hebel;
+    document.getElementById('pKeramikDus').value = a.keramik;
+    document.getElementById('tUpahTukang').value = a.tukang;
+    document.getElementById('tUpahLaden').value = a.laden;
+    const sistem = document.getElementById('kSistemTukang').value;
+    if (sistem === 'borongan_tenaga') document.getElementById('bHargaM2').value = a.borT;
+    if (sistem === 'borongan_full') document.getElementById('bHargaM2').value = a.borF;
+    document.getElementById('lblInfoBorongan').textContent = `Patokan umum ${a.nama}: ${a.info}.`;
+    hitungMaterial();
+  }
+
   function terapkanPreset() {
     const val = document.getElementById('kPresetUkuran').value;
-    if (val === 'custom') return;
+    const lbl = document.getElementById('lblLuasLantai');
+    if (val === 'custom') {
+      lbl.textContent = 'Luas Lantai (m²)';
+      return;
+    }
 
     const presets = {
-      '21':  { p: 24, d: 22, l: 21,  b: 5  },
-      '27':  { p: 28, d: 25, l: 27,  b: 6  },
-      '36':  { p: 36, d: 32, l: 36,  b: 8  },
-      '45':  { p: 42, d: 38, l: 45,  b: 10 },
-      '54':  { p: 48, d: 44, l: 54,  b: 11 },
-      '60':  { p: 52, d: 47, l: 60,  b: 12 },
-      '70':  { p: 58, d: 52, l: 70,  b: 13 },
-      '72':  { p: 60, d: 54, l: 72,  b: 13 },
-      '84':  { p: 68, d: 61, l: 84,  b: 14 },
-      '90':  { p: 72, d: 65, l: 90,  b: 15 },
-      '100': { p: 76, d: 69, l: 100, b: 17 },
-      '120': { p: 88, d: 80, l: 120, b: 20 }
+      '21':  { dim: '3,5×6',  p: 24, d: 22, l: 21,  b: 5  },
+      '27':  { dim: '4,5×6',  p: 28, d: 25, l: 27,  b: 6  },
+      '36':  { dim: '6×6',    p: 36, d: 32, l: 36,  b: 8  },
+      '45':  { dim: '7,5×6',  p: 42, d: 38, l: 45,  b: 10 },
+      '54':  { dim: '9×6',    p: 48, d: 44, l: 54,  b: 11 },
+      '60':  { dim: '10×6',   p: 52, d: 47, l: 60,  b: 12 },
+      '70':  { dim: '10×7',   p: 58, d: 52, l: 70,  b: 13 },
+      '72':  { dim: '12×6',   p: 60, d: 54, l: 72,  b: 13 },
+      '84':  { dim: '14×6',   p: 68, d: 61, l: 84,  b: 14 },
+      '90':  { dim: '15×6',   p: 72, d: 65, l: 90,  b: 15 },
+      '100': { dim: '12,5×8', p: 76, d: 69, l: 100, b: 17 },
+      '108': { dim: '18×6',   p: 84, d: 76, l: 108, b: 18 },
+      '120': { dim: '15×8',   p: 88, d: 80, l: 120, b: 20 }
     };
 
     const data = presets[val];
     if (!data) return;
 
+    lbl.textContent = `Luas Lantai (m²) — ${data.dim} = ${data.l}`;
     document.getElementById('kPanjang').value = data.p;
     document.getElementById('kSloofP').value = data.p;
     document.getElementById('kDindingP').value = data.d;
@@ -611,6 +682,8 @@
     const sistem = document.getElementById('kSistemTukang').value;
     const boxHarian = document.getElementById('boxHarian');
     const boxBorongan = document.getElementById('boxBorongan');
+    const areaKey = document.getElementById('kAreaHarga').value;
+    const areaData = AREA_PRICES[areaKey] || AREA_PRICES.boyolali;
     let costTukang = 0;
 
     if (sistem === 'harian') {
@@ -630,8 +703,10 @@
       boxBorongan.classList.remove('hidden');
       const bLuas = Number(document.getElementById('bLuas').value || 0);
       const bHargaEl = document.getElementById('bHargaM2');
-      if (sistem === 'borongan_tenaga' && bHargaEl.value === '3500000') bHargaEl.value = 1200000;
-      if (sistem === 'borongan_full' && bHargaEl.value === '1200000') bHargaEl.value = 3500000;
+      if (areaKey !== 'custom') {
+        if (sistem === 'borongan_tenaga' && Number(bHargaEl.value) === areaData.borF) bHargaEl.value = areaData.borT;
+        if (sistem === 'borongan_full' && Number(bHargaEl.value) === areaData.borT) bHargaEl.value = areaData.borF;
+      }
       const bHarga = Number(bHargaEl.value || 0);
       costTukang = bLuas * bHarga;
 
