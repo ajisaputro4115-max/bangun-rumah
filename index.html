@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tracker Bangun Rumah</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="theme-color" content="#b45309" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #b45309;
+      --primary-dark: #92400e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 16px; margin: 0; font-weight: 700; }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .tabs {
+      display: flex; gap: 6px; background: #e2e8f0; padding: 4px;
+      border-radius: 10px; margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; padding: 9px 6px;
+      border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 8px 0 3px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 13px; outline: none; background: #f8fafc;
+    }
+    input:focus, select:focus { border-color: var(--primary); background: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 11px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 0; width: auto; border-radius: 8px; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .progress-wrap { background: #e2e8f0; border-radius: 99px; height: 10px; overflow: hidden; margin: 8px 0; }
+    .progress-bar { background: var(--primary); height: 100%; transition: width 0.3s; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .stat-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px; }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+    .item-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 8px; background: #fff;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 10px; font-weight: 700; background: #fef3c7; color: var(--primary-dark);
+    }
+    .tahap-row {
+      display: flex; justify-content: space-between; font-size: 13px;
+      padding: 7px 0; border-bottom: 1px dashed var(--border);
+    }
+    #statusMsg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Tracker Bangun Rumah</h1>
+  <button id="btnLogout" class="btn btn-sm hidden" style="background:rgba(255,255,255,0.2);color:#fff;">Keluar</button>
+</header>
+
+<div class="container">
+  <!-- LOGIN -->
+  <div id="authView" class="card">
+    <h2 style="margin-top:0;font-size:17px;">Login Akun</h2>
+    <p style="font-size:12px;color:var(--muted);margin-top:-6px;">Gunakan akun Supabase yang sama dengan aplikasi lainnya.</p>
+    <label>Email</label>
+    <input type="email" id="authEmail" placeholder="nama@email.com" />
+    <label>Password</label>
+    <input type="password" id="authPass" placeholder="••••••••" />
+    <button class="btn btn-primary" onclick="login()">Masuk</button>
+    <div id="authMsg" style="font-size:12px;color:var(--danger);margin-top:8px;text-align:center;"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" class="hidden">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('ringkas', this)">Ringkasan</button>
+      <button class="tab-btn" onclick="switchTab('catat', this)">+ Catat</button>
+      <button class="tab-btn" onclick="switchTab('riwayat', this)">Riwayat</button>
+    </div>
+
+    <!-- TAB 1: RINGKASAN -->
+    <div id="tab-ringkas">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="lblProyek" style="font-size:14px;">Bangun Rumah 15m x 6m</strong>
+          <button class="btn btn-sm" style="background:#f1f5f9;color:var(--text);" onclick="toggleEditRab()">Edit RAB</button>
+        </div>
+        <div id="editRabBox" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+          <label>Nama Proyek</label>
+          <input type="text" id="inNamaProyek" value="Bangun Rumah 15m x 6m" />
+          <label>Total Estimasi Anggaran / RAB (Rp)</label>
+          <input type="number" id="inTotalRab" value="0" />
+          <button class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="simpanRab()">Simpan Anggaran</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Total Terpakai</div>
+            <div class="stat-val" id="outTerpakai">Rp 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sisa Anggaran</div>
+            <div class="stat-val" id="outSisa">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="rabBar" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+          <span id="outPersen">0% terpakai</span>
+          <span id="outRab">RAB: Rp 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:13px;">Rekap per Tahap</strong>
+        <div id="rekapTahap" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CATAT BELANJA -->
+    <div id="tab-catat" class="card hidden">
+      <div class="row-2">
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="inTgl" />
+        </div>
+        <div>
+          <label>Tahap Bangunan</label>
+          <select id="inTahap">
+            <option value="Fondasi & Tanah">Fondasi & Tanah</option>
+            <option value="Dinding & Struktur">Dinding & Struktur</option>
+            <option value="Atap & Plafon">Atap & Plafon</option>
+            <option value="Lantai & Finishing">Lantai & Finishing</option>
+            <option value="Listrik & Air">Listrik & Air</option>
+            <option value="Upah Tukang">Upah Tukang</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Nama Material / Pekerjaan</label>
+      <input type="text" id="inItem" placeholder="Contoh: Batu belah / Semen Gresik / Upah harian" />
+
+      <div class="row-3">
+        <div>
+          <label>Jumlah</label>
+          <input type="number" id="inQty" value="1" oninput="hitungTotal()" />
+        </div>
+        <div>
+          <label>Satuan</label>
+          <input type="text" id="inSatuan" placeholder="truk/sak/btg" value="sak" />
+        </div>
+        <div>
+          <label>Harga Satuan</label>
+          <input type="number" id="inHarga" value="0" oninput="hitungTotal()" />
+        </div>
+      </div>
+
+      <label>Total Harga (Rp)</label>
+      <input type="number" id="inTotal" value="0" />
+
+      <label>Toko / Nama Tukang (Opsional)</label>
+      <input type="text" id="inToko" placeholder="TB Makmur / Pak Slamet" />
+
+      <label>Catatan (Opsional)</label>
+      <input type="text" id="inCatatan" placeholder="Untuk fondasi depan" />
+
+      <button class="btn btn-primary" onclick="simpanPengeluaran()">Simpan Catatan</button>
+      <div id="statusMsg"></div>
+    </div>
+
+    <!-- TAB 3: RIWAYAT -->
+    <div id="tab-riwayat" class="hidden">
+      <div class="card" style="padding:10px;">
+        <select id="filterTahap" onchange="renderRiwayat()">
+          <option value="SEMUA">Semua Tahap</option>
+          <option value="Fondasi & Tanah">Fondasi & Tanah</option>
+          <option value="Dinding & Struktur">Dinding & Struktur</option>
+          <option value="Atap & Plafon">Atap & Plafon</option>
+          <option value="Lantai & Finishing">Lantai & Finishing</option>
+          <option value="Listrik & Air">Listrik & Air</option>
+          <option value="Upah Tukang">Upah Tukang</option>
+          <option value="Lain-lain">Lain-lain</option>
+        </select>
+      </div>
+      <div id="riwayatList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === GANTI DENGAN KREDENSIAL SUPABASE KAMU ===
+  const SUPABASE_URL = 'https://acyfmlpkkuqkravsrdur.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjeWZtbHBra3Vxa3JhdnNyZHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMjExMDYsImV4cCI6MjExMzY5NzEwNn0.bOlYEpRKQv43u4pn76xxqU-UqRqOfHqvf-06r07UhPA';
+  // ==============================================
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let currentUser = null;
+  let allData = [];
+  let rabTotal = 0;
+  const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+  async function init() {
+    document.getElementById('inTgl').value = new Date().toISOString().split('T')[0];
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      currentUser = session.user;
+      showApp();
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPass').value;
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return document.getElementById('authMsg').textContent = 'Login gagal: ' + error.message;
+    currentUser = data.user;
+    showApp();
+  }
+
+  document.getElementById('btnLogout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function showApp() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('btnLogout').classList.remove('hidden');
+    await loadAll();
+  }
+
+  function switchTab(name, el) {
+    ['ringkas', 'catat', 'riwayat'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    if (name === 'riwayat') renderRiwayat();
+  }
+
+  function toggleEditRab() {
+    document.getElementById('editRabBox').classList.toggle('hidden');
+  }
+
+  function hitungTotal() {
+    const q = Number(document.getElementById('inQty').value || 0);
+    const h = Number(document.getElementById('inHarga').value || 0);
+    document.getElementById('inTotal').value = Math.round(q * h);
+  }
+
+  async function loadAll() {
+    const { data: rab } = await sb.from('rab_rumah').select('*').eq('user_id', currentUser.id).maybeSingle();
+    if (rab) {
+      rabTotal = Number(rab.total_anggaran || 0);
+      document.getElementById('lblProyek').textContent = rab.nama_proyek;
+      document.getElementById('inNamaProyek').value = rab.nama_proyek;
+      document.getElementById('inTotalRab').value = rabTotal;
+    }
+
+    const { data } = await sb.from('pengeluaran_rumah').select('*').eq('user_id', currentUser.id).order('tanggal', { ascending: false });
+    allData = data || [];
+    renderRingkasan();
+    renderRiwayat();
+  }
+
+  async function simpanRab() {
+    const payload = {
+      user_id: currentUser.id,
+      nama_proyek: document.getElementById('inNamaProyek').value.trim() || 'Bangun Rumah',
+      total_anggaran: Number(document.getElementById('inTotalRab').value || 0),
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from('rab_rumah').upsert(payload);
+    if (error) return alert('Gagal simpan: ' + error.message);
+    document.getElementById('editRabBox').classList.add('hidden');
+    loadAll();
+  }
+
+  async function simpanPengeluaran() {
+    const item = document.getElementById('inItem').value.trim();
+    const total = Number(document.getElementById('inTotal').value || 0);
+    if (!item || total <= 0) return alert('Isi nama item dan total harga!');
+
+    const payload = {
+      user_id: currentUser.id,
+      tanggal: document.getElementById('inTgl').value,
+      tahap: document.getElementById('inTahap').value,
+      item,
+      qty: Number(document.getElementById('inQty').value || 1),
+      satuan: document.getElementById('inSatuan').value.trim(),
+      harga_satuan: Number(document.getElementById('inHarga').value || 0),
+      total_harga: total,
+      toko: document.getElementById('inToko').value.trim(),
+      catatan: document.getElementById('inCatatan').value.trim()
+    };
+
+    const { error } = await sb.from('pengeluaran_rumah').insert(payload);
+    const msg = document.getElementById('statusMsg');
+    if (error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Gagal: ' + error.message; return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Catatan berhasil disimpan!';
+    document.getElementById('inItem').value = '';
+    document.getElementById('inHarga').value = 0;
+    document.getElementById('inTotal').value = 0;
+    document.getElementById('inCatatan').value = '';
+    setTimeout(() => msg.textContent = '', 2500);
+    loadAll();
+  }
+
+  function renderRingkasan() {
+    const totalTerpakai = allData.reduce((s, r) => s + Number(r.total_harga || 0), 0);
+    const sisa = rabTotal - totalTerpakai;
+    const persen = rabTotal > 0 ? Math.min(100, (totalTerpakai / rabTotal) * 100) : 0;
+
+    document.getElementById('outTerpakai').textContent = rp(totalTerpakai);
+    document.getElementById('outSisa').textContent = rp(sisa);
+    document.getElementById('outRab').textContent = 'RAB: ' + rp(rabTotal);
+    document.getElementById('outPersen').textContent = persen.toFixed(1) + '% terpakai';
+    document.getElementById('rabBar').style.width = persen + '%';
+
+    const perTahap = {};
+    allData.forEach(r => {
+      perTahap[r.tahap] = (perTahap[r.tahap] || 0) + Number(r.total_harga || 0);
+    });
+    const keys = Object.keys(perTahap);
+    document.getElementById('rekapTahap').innerHTML = keys.length
+      ? keys.map(k => `<div class="tahap-row"><span>${k}</span><strong>${rp(perTahap[k])}</strong></div>`).join('')
+      : `<div style="font-size:12px;color:var(--muted);text-align:center;">Belum ada pengeluaran tercatat.</div>`;
+  }
+
+  function renderRiwayat() {
+    const filter = document.getElementById('filterTahap').value;
+    const listData = filter === 'SEMUA' ? allData : allData.filter(r => r.tahap === filter);
+    const list = document.getElementById('riwayatList');
+    if (!listData.length) {
+      list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Belum ada data pada tahap ini.</div>`;
+      return;
+    }
+    list.innerHTML = listData.map(r => `
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge">${r.tahap}</span>
+          <strong style="color:var(--primary);">${rp(r.total_harga)}</strong>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin:4px 0 2px;">${r.item}</div>
+        <div style="font-size:11px;color:var(--muted);">
+          ${r.tanggal} • ${r.qty} ${r.satuan}${r.toko ? ' • ' + r.toko : ''}
+        </div>
+        ${r.catatan ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${r.catatan}</div>` : ''}
+        <button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="hapusItem('${r.id}')">Hapus</button>
+      </div>
+    `).join('');
+  }
+
+  async function hapusItem(id) {
+    if (!confirm('Hapus catatan ini?')) return;
+    await sb.from('pengeluaran_rumah').delete().eq('id', id);
+    loadAll();
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  init();
+</script>
+</body>
+</html>
