@@ -422,6 +422,17 @@
           <option value="B">Model B — Plus Mushola & Gudang</option>
           <option value="C">Model C — Ruang Keluarga Luas (Open Space)</option>
         </select>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div>
+            <label style="margin-top:0;">Panjang Tanah (m)</label>
+            <input type="number" id="inTanahP" value="25" oninput="renderDenah()" />
+          </div>
+          <div>
+            <label style="margin-top:0;">Lebar Tanah (m)</label>
+            <input type="number" id="inTanahL" value="6" oninput="renderDenah()" />
+          </div>
+        </div>
+        <div id="infoUkuranTotal" style="background:#f1f5f9;padding:8px 10px;border-radius:8px;font-size:11px;margin-bottom:8px;color:#334155;font-weight:600;"></div>
 
         <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
           Sketsa & ukuran otomatis mengikuti tipe yang dipilih di tab <b>Hitung</b>.
@@ -695,6 +706,15 @@
 
     judul.textContent = `Denah ${teks} — Model ${layout}`;
     badge.textContent = luas + ' m²';
+      
+    const tanahP = Number(document.getElementById('inTanahP').value || P);
+    const tanahL = Number(document.getElementById('inTanahL').value || L);
+    const luasTanah = tanahP * tanahL;
+    const sisaP = Math.max(0, tanahP - P);
+
+    document.getElementById('infoUkuranTotal').innerHTML =
+      `Tanah: ${f(tanahP)}m × ${f(tanahL)}m (${f(luasTanah)} m²) &nbsp;|&nbsp; Bangunan: ${f(P)}m × ${f(L)}m (${f(luas)} m²)` +
+      (sisaP > 0 ? `<br><span style="color:#64748b;font-weight:500;">Sisa panjang lahan: ${f(sisaP)}m (untuk halaman depan / belakang)</span>` : '');
 
     const styleTag = `
       <style>
