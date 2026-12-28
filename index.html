@@ -669,7 +669,7 @@
     renderDenah();
   }
 
-  function renderDenah() {
+    function renderDenah() {
     const val = document.getElementById('kPresetUkuran').value;
     const layout = document.getElementById('kLayoutDenah').value;
     const judul = document.getElementById('lblJudulDenah');
@@ -708,11 +708,11 @@
       </style>
     `;
 
-    // === MODEL A: STANDAR (Proporsional 2 atau 3 kamar) ===
+    // === MODEL A: KAMAR MENYEBAR (KIRI DEPAN, KANAN TENGAH, KIRI BELAKANG) ===
     if (layout === 'A') {
       if (luas >= 70) {
-        const pTeras = P * 0.16, pTamu = P * 0.28, pKel = P * 0.30, pDapur = P * 0.26;
-        const lKiri = L * 0.56, lKanan = L * 0.44, lDp = L * 0.36, lWc = L * 0.20;
+        const pTeras = P * 0.16, p1 = P * 0.28, p2 = P * 0.28, p3 = P * 0.28;
+        const lKiri = L * 0.45, lKanan = L * 0.55;
         container.innerHTML = `
           <svg viewBox="0 0 320 460" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
             ${styleTag}
@@ -720,33 +720,36 @@
             <text x="160" y="45" class="lbl">TERAS DEPAN</text>
             <text x="160" y="59" class="dim">${f(L)}m × ${f(pTeras)}m</text>
 
-            <rect x="10" y="85" width="170" height="120" class="rm"/>
-            <text x="95" y="141" class="lbl">RUANG TAMU</text>
-            <text x="95" y="155" class="dim">${f(lKiri)}m × ${f(pTamu)}m</text>
+            <!-- Baris 1: Kamar 1 (Kiri) & Ruang Tamu (Kanan) -->
+            <rect x="10" y="85" width="135" height="120" class="rm-km"/>
+            <text x="77" y="141" class="lbl">KAMAR 1</text>
+            <text x="77" y="155" class="dim">${f(lKiri)}m × ${f(p1)}m</text>
 
-            <rect x="180" y="85" width="130" height="120" class="rm-km"/>
-            <text x="245" y="141" class="lbl">KAMAR TIDUR 1</text>
-            <text x="245" y="155" class="dim">${f(lKanan)}m × ${f(pTamu)}m</text>
+            <rect x="145" y="85" width="165" height="120" class="rm"/>
+            <text x="227" y="141" class="lbl">RUANG TAMU</text>
+            <text x="227" y="155" class="dim">${f(lKanan)}m × ${f(p1)}m</text>
 
-            <rect x="10" y="205" width="170" height="130" class="rm"/>
-            <text x="95" y="266" class="lbl">RUANG KELUARGA</text>
-            <text x="95" y="280" class="dim">${f(lKiri)}m × ${f(pKel)}m</text>
+            <!-- Baris 2: Ruang Keluarga (Kiri) & Kamar 2 (Kanan) -->
+            <rect x="10" y="205" width="165" height="125" class="rm"/>
+            <text x="92" y="263" class="lbl">RUANG KELUARGA</text>
+            <text x="92" y="277" class="dim">${f(lKanan)}m × ${f(p2)}m</text>
 
-            <rect x="180" y="205" width="130" height="130" class="rm-km"/>
-            <text x="245" y="266" class="lbl">KAMAR TIDUR 2</text>
-            <text x="245" y="280" class="dim">${f(lKanan)}m × ${f(pKel)}m</text>
+            <rect x="175" y="205" width="135" height="125" class="rm-km"/>
+            <text x="242" y="263" class="lbl">KAMAR 2</text>
+            <text x="242" y="277" class="dim">${f(lKiri)}m × ${f(p2)}m</text>
 
-            <rect x="10" y="335" width="110" height="115" class="rm-dp"/>
-            <text x="65" y="388" class="lbl">DAPUR</text>
-            <text x="65" y="402" class="dim">${f(lDp)}m × ${f(pDapur)}m</text>
+            <!-- Baris 3: Kamar 3 (Kiri), WC (Tengah), Dapur (Kanan) -->
+            <rect x="10" y="330" width="135" height="120" class="rm-km"/>
+            <text x="77" y="386" class="lbl">KAMAR 3</text>
+            <text x="77" y="400" class="dim">${f(lKiri)}m × ${f(p3)}m</text>
 
-            <rect x="120" y="335" width="60" height="115" class="rm-wc"/>
-            <text x="150" y="388" class="lbl">WC</text>
-            <text x="150" y="402" class="dim">${f(lWc)}×${f(pDapur)}</text>
+            <rect x="145" y="330" width="60" height="120" class="rm-wc"/>
+            <text x="175" y="386" class="lbl">WC</text>
+            <text x="175" y="400" class="dim">${f(L * 0.2)}×${f(p3)}</text>
 
-            <rect x="180" y="335" width="130" height="115" class="rm-km"/>
-            <text x="245" y="388" class="lbl">KAMAR TIDUR 3</text>
-            <text x="245" y="402" class="dim">${f(lKanan)}m × ${f(pDapur)}m</text>
+            <rect x="205" y="330" width="105" height="120" class="rm-dp"/>
+            <text x="257" y="386" class="lbl">DAPUR</text>
+            <text x="257" y="400" class="dim">${f(L * 0.35)}m × ${f(p3)}m</text>
           </svg>`;
       } else {
         const pTeras = P * 0.22, pMid = P * 0.42, pBack = P * 0.36;
@@ -782,7 +785,7 @@
       return;
     }
 
-    // === MODEL B: PLUS MUSHOLA & GUDANG ===
+    // === MODEL B: PLUS MUSHOLA & GUDANG (KAMAR BERJEJER DI KIRI) ===
     if (layout === 'B') {
       const pTeras = P * 0.16, pTamu = P * 0.22, pKel = P * 0.22, pMs = P * 0.18, pDapur = P * 0.22;
       const lKm = L * 0.42, lUtama = L * 0.58;
@@ -832,7 +835,7 @@
       return;
     }
 
-    // === MODEL C: RUANG KELUARGA LUAS (OPEN SPACE) ===
+    // === MODEL C: RUANG KELUARGA LUAS (OPEN SPACE, 2 KAMAR DI SAMPING) ===
     const pTeras = P * 0.16, pOpen = P * 0.56, pBack = P * 0.28;
     const lKm = L * 0.42, lOpen = L * 0.58;
     container.innerHTML = `
@@ -863,7 +866,7 @@
         <text x="265" y="366" class="lbl">WC</text>
         <text x="265" y="380" class="dim">${f(L * 0.30)}m × ${f(pBack)}m</text>
       </svg>`;
-  }
+    }
 
   function hitungMaterial() {
     const pBatuTruk = Number(document.getElementById('pBatuTruk').value || 0);
