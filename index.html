@@ -785,52 +785,66 @@
       return;
     }
 
-    // === MODEL B: PLUS MUSHOLA & GUDANG (KAMAR BERJEJER DI KIRI) ===
+        // === MODEL B: SESUAI DENAH ASLI (KAMAR 3 & 2 + GUDANG DI KIRI, KELUARGA + MUSHOLA + KAMAR 1 DI KANAN) ===
     if (layout === 'B') {
-      const pTeras = P * 0.16, pTamu = P * 0.22, pKel = P * 0.22, pMs = P * 0.18, pDapur = P * 0.22;
-      const lKm = L * 0.42, lUtama = L * 0.58;
+      const pTeras = 2.5, pTamu = 3.0, pKel = 3.0, pMs = 2.4, pK1 = 3.5, pBack = 2.2;
+      const skalaP = P / (pTeras + pTamu + pKel + pMs + pK1 + pBack);
+      const s = n => f(n * skalaP);
+
       container.innerHTML = `
-        <svg viewBox="0 0 320 560" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+        <svg viewBox="0 0 320 620" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
           ${styleTag}
-          <rect x="10" y="10" width="300" height="80" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="6,3"/>
-          <text x="160" y="47" class="lbl">TERAS</text>
-          <text x="160" y="61" class="dim">${f(L)}m × ${f(pTeras)}m</text>
+          <!-- TERAS (DEPAN) -->
+          <rect x="10" y="10" width="300" height="75" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="6,3"/>
+          <text x="160" y="45" class="lbl">TERAS</text>
+          <text x="160" y="59" class="dim">${f(L)}m × ${s(pTeras)}m</text>
 
-          <rect x="10" y="90" width="300" height="110" class="rm"/>
-          <text x="160" y="141" class="lbl">RUANG TAMU</text>
-          <text x="160" y="155" class="dim">${f(L)}m × ${f(pTamu)}m</text>
+          <!-- RUANG TAMU -->
+          <rect x="10" y="85" width="300" height="90" class="rm"/>
+          <text x="160" y="127" class="lbl">RUANG TAMU</text>
+          <text x="160" y="141" class="dim">${f(L)}m × ${s(pTamu)}m</text>
 
-          <rect x="10" y="200" width="125" height="115" class="rm-km"/>
-          <text x="72" y="254" class="lbl">KAMAR 1</text>
-          <text x="72" y="268" class="dim">${f(lKm)}m × ${f(pKel)}m</text>
+          <!-- SISI KIRI: KAMAR 3, LORONG, KAMAR 2, GUDANG -->
+          <rect x="10" y="175" width="125" height="95" class="rm-km"/>
+          <text x="72" y="219" class="lbl">KAMAR 3</text>
+          <text x="72" y="233" class="dim">${f(L * 0.42)}m × ${s(pKel)}m</text>
 
-          <rect x="135" y="200" width="175" height="115" class="rm"/>
-          <text x="222" y="254" class="lbl">RUANG KELUARGA</text>
-          <text x="222" y="268" class="dim">${f(lUtama)}m × ${f(pKel)}m</text>
+          <rect x="10" y="270" width="125" height="28" fill="#ffffff" style="${wallStroke}"/>
+          <text x="72" y="288" class="dim">Akses / Lorong</text>
 
-          <rect x="10" y="315" width="125" height="110" class="rm-km"/>
-          <text x="72" y="366" class="lbl">KAMAR 2</text>
-          <text x="72" y="380" class="dim">${f(lKm)}m × ${f(pMs)}m</text>
+          <rect x="10" y="298" width="125" height="95" class="rm-km"/>
+          <text x="72" y="342" class="lbl">KAMAR 2</text>
+          <text x="72" y="356" class="dim">${f(L * 0.42)}m × ${s(pKel)}m</text>
 
-          <rect x="135" y="315" width="100" height="110" class="rm-ms"/>
-          <text x="185" y="366" class="lbl">MUSHOLA</text>
-          <text x="185" y="380" class="dim">${f(lUtama * 0.58)}m × ${f(pMs)}m</text>
+          <rect x="10" y="393" width="100" height="65" class="rm-dp"/>
+          <text x="60" y="422" class="lbl">GUDANG</text>
+          <text x="60" y="436" class="dim">${f(L * 0.33)}m × ${s(2.0)}m</text>
 
-          <rect x="235" y="315" width="75" height="110" class="rm-dp"/>
-          <text x="272" y="366" class="lbl">GUDANG</text>
-          <text x="272" y="380" class="dim">${f(lUtama * 0.42)}m × ${f(pMs)}m</text>
+          <!-- LORONG TENGAH -->
+          <rect x="135" y="175" width="50" height="283" fill="#fffbeb" stroke="none"/>
+          <rect x="110" y="393" width="75" height="65" fill="#fffbeb" stroke="none"/>
 
-          <rect x="10" y="425" width="125" height="125" class="rm-km"/>
-          <text x="72" y="484" class="lbl">KAMAR 3</text>
-          <text x="72" y="498" class="dim">${f(lKm)}m × ${f(pDapur)}m</text>
+          <!-- SISI KANAN: RUANG KELUARGA, MUSHOLA, KAMAR 1 -->
+          <rect x="185" y="175" width="125" height="105" class="rm"/>
+          <text x="247" y="224" class="lbl">R. KELUARGA</text>
+          <text x="247" y="238" class="dim">${f(L * 0.42)}m × ${s(3.5)}m</text>
 
-          <rect x="135" y="425" width="110" height="125" class="rm-dp"/>
-          <text x="190" y="484" class="lbl">DAPUR</text>
-          <text x="190" y="498" class="dim">${f(lUtama * 0.62)}m × ${f(pDapur)}m</text>
+          <rect x="185" y="280" width="125" height="75" class="rm-ms"/>
+          <text x="247" y="314" class="lbl">MUSHOLA</text>
+          <text x="247" y="328" class="dim">${f(L * 0.42)}m × ${s(pMs)}m</text>
 
-          <rect x="245" y="425" width="65" height="125" class="rm-wc"/>
-          <text x="277" y="484" class="lbl">WC</text>
-          <text x="277" y="498" class="dim">${f(lUtama * 0.38)}×${f(pDapur)}</text>
+          <rect x="185" y="355" width="125" height="103" class="rm-km"/>
+          <text x="247" y="403" class="lbl">KAMAR 1</text>
+          <text x="247" y="417" class="dim">${f(L * 0.42)}m × ${s(pK1)}m</text>
+
+          <!-- BELAKANG: DAPUR (KIRI-TENGAH) & WC (KANAN) -->
+          <rect x="10" y="458" width="215" height="152" class="rm-dp"/>
+          <text x="117" y="530" class="lbl">DAPUR</text>
+          <text x="117" y="544" class="dim">${f(L * 0.72)}m × ${s(pBack)}m</text>
+
+          <rect x="225" y="458" width="85" height="152" class="rm-wc"/>
+          <text x="267" y="530" class="lbl">WC</text>
+          <text x="267" y="544" class="dim">${f(L * 0.28)}m × ${s(pBack)}m</text>
         </svg>`;
       return;
     }
