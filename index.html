@@ -662,7 +662,7 @@
     renderDenah();
   }
 
-  function renderDenah() {
+    function renderDenah() {
     const val = document.getElementById('kPresetUkuran').value;
     const judul = document.getElementById('lblJudulDenah');
     const badge = document.getElementById('lblLuasDenah');
@@ -729,35 +729,133 @@
           <text x="185" y="735" class="dim">Area Cuci / Akses</text>
         </svg>
       `;
+    } else if (val === '120') {
+      judul.textContent = 'Denah Rumah 15m × 8m (Tipe 120)';
+      badge.textContent = '120 m²';
+      container.innerHTML = `
+        <svg viewBox="0 0 340 620" style="width:100%;max-width:320px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+          <style>
+            .rm { fill:#fffbeb; ${wallStroke} }
+            .rm-km { fill:#fef3c7; ${wallStroke} }
+            .rm-wc { fill:#e0f2fe; ${wallStroke} }
+            .rm-dp { fill:#f1f5f9; ${wallStroke} }
+            .lbl { font-size:11px; font-weight:700; fill:#0f172a; text-anchor:middle; }
+            .dim { font-size:9px; fill:#64748b; text-anchor:middle; }
+          </style>
+
+          <!-- Teras Lebar 8m x 2.5m -->
+          <rect x="10" y="10" width="320" height="100" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="6,3"/>
+          <text x="170" y="55" class="lbl">TERAS & CARPORT</text>
+          <text x="170" y="70" class="dim">8m × 2,5m</text>
+
+          <!-- Ruang Tamu 5m x 3.5m & Kamar Utama 3m x 4m -->
+          <rect x="10" y="110" width="190" height="140" class="rm"/>
+          <text x="105" y="175" class="lbl">RUANG TAMU</text>
+          <text x="105" y="190" class="dim">4,75m × 3,5m</text>
+
+          <rect x="200" y="110" width="130" height="160" class="rm-km"/>
+          <text x="265" y="185" class="lbl">KAMAR UTAMA</text>
+          <text x="265" y="200" class="dim">3,25m × 4m</text>
+
+          <!-- Ruang Keluarga 4.75m x 4.5m -->
+          <rect x="10" y="250" width="190" height="180" class="rm"/>
+          <text x="105" y="335" class="lbl">RUANG KELUARGA</text>
+          <text x="105" y="350" class="dim">4,75m × 4,5m</text>
+
+          <!-- Kamar 2 (3.25m x 3.5m) -->
+          <rect x="200" y="270" width="130" height="140" class="rm-km"/>
+          <text x="265" y="335" class="lbl">KAMAR 2</text>
+          <text x="265" y="350" class="dim">3,25m × 3,5m</text>
+
+          <!-- Mushola (2.25m x 2.5m) & Gudang -->
+          <rect x="10" y="430" width="95" height="90" fill="#ecfdf5" style="${wallStroke}"/>
+          <text x="57" y="472" class="lbl">MUSHOLA</text>
+          <text x="57" y="486" class="dim">2,4m × 2,25m</text>
+
+          <rect x="105" y="430" width="95" height="90" fill="#f1f5f9" style="${wallStroke}"/>
+          <text x="152" y="472" class="lbl">GUDANG</text>
+          <text x="152" y="486" class="dim">2,4m × 2,25m</text>
+
+          <!-- Kamar 3 (3.25m x 3.5m) -->
+          <rect x="200" y="410" width="130" height="130" class="rm-km"/>
+          <text x="265" y="472" class="lbl">KAMAR 3</text>
+          <text x="265" y="486" class="dim">3,25m × 3,25m</text>
+
+          <!-- Dapur & Ruang Makan (4.75m x 2.25m) -->
+          <rect x="10" y="520" width="190" height="90" class="rm-dp"/>
+          <text x="105" y="562" class="lbl">DAPUR & R. MAKAN</text>
+          <text x="105" y="576" class="dim">4,75m × 2,25m</text>
+
+          <!-- WC & Area Cuci (3.25m x 1.75m) -->
+          <rect x="200" y="540" width="65" height="70" class="rm-wc"/>
+          <text x="232" y="575" class="lbl">WC 1</text>
+          <text x="232" y="588" class="dim">1,6×1,7m</text>
+
+          <rect x="265" y="540" width="65" height="70" class="rm-wc"/>
+          <text x="297" y="575" class="lbl">WC 2</text>
+          <text x="297" y="588" class="dim">1,6×1,7m</text>
+        </svg>
+      `;
     } else {
       const sel = document.getElementById('kPresetUkuran');
       const teks = sel.options[sel.selectedIndex].text;
-      const luas = document.getElementById('kLantaiLuas').value || 0;
+      const luas = Number(document.getElementById('kLantaiLuas').value || 0);
       judul.textContent = 'Denah ' + teks;
       badge.textContent = luas + ' m²';
-      container.innerHTML = `
-        <svg viewBox="0 0 320 260" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
-          <rect x="10" y="10" width="300" height="60" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="5,3"/>
-          <text x="160" y="45" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">TERAS DEPAN</text>
 
-          <rect x="10" y="70" width="160" height="100" fill="#fffbeb" style="${wallStroke}"/>
-          <text x="90" y="122" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">RUANG TAMU / KEL.</text>
+      if (luas >= 70) {
+        container.innerHTML = `
+          <svg viewBox="0 0 320 460" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+            <rect x="10" y="10" width="300" height="75" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="5,3"/>
+            <text x="160" y="52" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">TERAS DEPAN</text>
 
-          <rect x="170" y="70" width="140" height="100" fill="#fef3c7" style="${wallStroke}"/>
-          <text x="240" y="122" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 1</text>
+            <rect x="10" y="85" width="170" height="120" fill="#fffbeb" style="${wallStroke}"/>
+            <text x="95" y="148" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">RUANG TAMU</text>
 
-          <rect x="10" y="170" width="110" height="80" fill="#f1f5f9" style="${wallStroke}"/>
-          <text x="65" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">DAPUR</text>
+            <rect x="180" y="85" width="130" height="120" fill="#fef3c7" style="${wallStroke}"/>
+            <text x="245" y="148" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 1</text>
 
-          <rect x="120" y="170" width="60" height="80" fill="#e0f2fe" style="${wallStroke}"/>
-          <text x="150" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">WC</text>
+            <rect x="10" y="205" width="170" height="130" fill="#fffbeb" style="${wallStroke}"/>
+            <text x="95" y="273" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">RUANG KELUARGA</text>
 
-          <rect x="180" y="170" width="130" height="80" fill="#fef3c7" style="${wallStroke}"/>
-          <text x="245" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 2</text>
-        </svg>
-      `;
+            <rect x="180" y="205" width="130" height="130" fill="#fef3c7" style="${wallStroke}"/>
+            <text x="245" y="273" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 2</text>
+
+            <rect x="10" y="335" width="110" height="115" fill="#f1f5f9" style="${wallStroke}"/>
+            <text x="65" y="395" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">DAPUR</text>
+
+            <rect x="120" y="335" width="60" height="115" fill="#e0f2fe" style="${wallStroke}"/>
+            <text x="150" y="395" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">WC</text>
+
+            <rect x="180" y="335" width="130" height="115" fill="#fef3c7" style="${wallStroke}"/>
+            <text x="245" y="395" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 3</text>
+          </svg>
+        `;
+      } else {
+        container.innerHTML = `
+          <svg viewBox="0 0 320 300" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+            <rect x="10" y="10" width="300" height="65" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="5,3"/>
+            <text x="160" y="47" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">TERAS DEPAN</text>
+
+            <rect x="10" y="75" width="160" height="115" fill="#fffbeb" style="${wallStroke}"/>
+            <text x="90" y="135" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">RUANG TAMU / KEL.</text>
+
+            <rect x="170" y="75" width="140" height="115" fill="#fef3c7" style="${wallStroke}"/>
+            <text x="240" y="135" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 1</text>
+
+            <rect x="10" y="190" width="110" height="100" fill="#f1f5f9" style="${wallStroke}"/>
+            <text x="65" y="243" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">DAPUR</text>
+
+            <rect x="120" y="190" width="60" height="100" fill="#e0f2fe" style="${wallStroke}"/>
+            <text x="150" y="243" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">WC</text>
+
+            <rect x="180" y="190" width="130" height="100" fill="#fef3c7" style="${wallStroke}"/>
+            <text x="245" y="243" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 2</text>
+          </svg>
+        `;
+      }
     }
-  }
+   }
 
   function hitungMaterial() {
     const pBatuTruk = Number(document.getElementById('pBatuTruk').value || 0);
