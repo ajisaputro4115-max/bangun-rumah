@@ -36,12 +36,12 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
     .tabs {
-      display: flex; gap: 4px; background: #e2e8f0; padding: 4px;
+      display: flex; gap: 3px; background: #e2e8f0; padding: 4px;
       border-radius: 10px; margin-bottom: 12px;
     }
     .tab-btn {
-      flex: 1; border: none; background: transparent; padding: 9px 4px;
-      border-radius: 8px; font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer;
+      flex: 1; border: none; background: transparent; padding: 9px 2px;
+      border-radius: 8px; font-weight: 600; font-size: 11px; color: var(--muted); cursor: pointer;
     }
     .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .hidden { display: none !important; }
@@ -112,9 +112,10 @@
   <!-- APP -->
   <div id="appView" class="hidden">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('ringkas', this)">Ringkasan</button>
+      <button class="tab-btn active" onclick="switchTab('ringkas', this)">Ringkas</button>
       <button class="tab-btn" onclick="switchTab('catat', this)">+ Catat</button>
-      <button class="tab-btn" onclick="switchTab('kalkulator', this)">Kalkulator</button>
+      <button class="tab-btn" onclick="switchTab('kalkulator', this)">Hitung</button>
+      <button class="tab-btn" onclick="switchTab('denah', this)">Denah</button>
       <button class="tab-btn" onclick="switchTab('riwayat', this)">Riwayat</button>
     </div>
 
@@ -232,7 +233,7 @@
           <option value="custom">Custom (Edit Manual Sendiri)</option>
         </select>
         <div style="font-size:11px;color:var(--muted);margin-top:5px;">
-          Pilih tipe untuk mengisi otomatis fondasi, sloof, dinding, keramik & luas borongan. Angka tetap bisa diedit manual.
+          Pilih tipe untuk mengisi otomatis fondasi, sloof, dinding, keramik, denah & luas borongan. Angka tetap bisa diedit manual.
         </div>
       </div>
 
@@ -402,6 +403,29 @@
       </div>
     </div>
 
+    <!-- TAB DENAH (2D / 3D ISOMETRIK) -->
+    <div id="tab-denah" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;" id="lblJudulDenah">Denah Rumah 15m × 6m (Tipe 90)</strong>
+          <span class="badge" id="lblLuasDenah">90 m²</span>
+        </div>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <button id="btnMode2D" class="btn btn-primary btn-sm" style="width:100%;" onclick="setModeDenah('2d')">Tampilan 2D</button>
+          <button id="btnMode3D" class="btn btn-sm" style="width:100%;background:#e2e8f0;color:var(--text);" onclick="setModeDenah('3d')">Tampilan 3D Isometrik</button>
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+          Sketsa otomatis mengikuti tipe yang dipilih di tab <b>Hitung</b>.
+        </div>
+
+        <div id="denahViewport" style="width:100%;overflow:hidden;text-align:center;padding:8px 0;">
+          <div id="denahContainer" style="display:inline-block;transition:transform 0.5s ease;transform-origin:center center;"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- TAB 4: RIWAYAT -->
     <div id="tab-riwayat" class="hidden">
       <div class="card" style="padding:10px;">
@@ -431,6 +455,7 @@
   let currentUser = null;
   let allData = [];
   let rabTotal = 0;
+  let modeDenah = '2d';
   const rp = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
   const AREA_PRICES = {
@@ -474,6 +499,7 @@
       showApp();
     }
     hitungMaterial();
+    renderDenah();
   }
 
   async function login() {
@@ -521,12 +547,13 @@
   }
 
   function switchTab(name, el) {
-    ['ringkas', 'catat', 'kalkulator', 'riwayat'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    ['ringkas', 'catat', 'kalkulator', 'denah', 'riwayat'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
     document.getElementById('tab-' + name).classList.remove('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
     if (name === 'riwayat') renderRiwayat();
     if (name === 'kalkulator') hitungMaterial();
+    if (name === 'denah') renderDenah();
   }
 
   function toggleEditRab() { document.getElementById('editRabBox').classList.toggle('hidden'); }
@@ -564,6 +591,7 @@
     const lbl = document.getElementById('lblLuasLantai');
     if (val === 'custom') {
       lbl.textContent = 'Luas Lantai (m²)';
+      renderDenah();
       return;
     }
 
@@ -595,6 +623,140 @@
     document.getElementById('bLuas').value = data.l;
 
     hitungMaterial();
+    renderDenah();
+  }
+
+  function setModeDenah(mode) {
+    modeDenah = mode;
+    const btn2 = document.getElementById('btnMode2D');
+    const btn3 = document.getElementById('btnMode3D');
+    const vp = document.getElementById('denahViewport');
+    const box = document.getElementById('denahContainer');
+
+    if (mode === '3d') {
+      btn3.classList.add('btn-primary');
+      btn3.style.background = '';
+      btn3.style.color = '#fff';
+      btn2.classList.remove('btn-primary');
+      btn2.style.background = '#e2e8f0';
+      btn2.style.color = 'var(--text)';
+
+      vp.style.perspective = '900px';
+      vp.style.padding = '36px 0 48px';
+      box.style.transform = 'rotateX(52deg) rotateZ(-32deg) scale(0.82)';
+      box.style.boxShadow = '-14px 18px 24px rgba(15,23,42,0.22)';
+      box.style.borderRadius = '8px';
+    } else {
+      btn2.classList.add('btn-primary');
+      btn2.style.background = '';
+      btn2.style.color = '#fff';
+      btn3.classList.remove('btn-primary');
+      btn3.style.background = '#e2e8f0';
+      btn3.style.color = 'var(--text)';
+
+      vp.style.perspective = 'none';
+      vp.style.padding = '8px 0';
+      box.style.transform = 'none';
+      box.style.boxShadow = 'none';
+    }
+    renderDenah();
+  }
+
+  function renderDenah() {
+    const val = document.getElementById('kPresetUkuran').value;
+    const judul = document.getElementById('lblJudulDenah');
+    const badge = document.getElementById('lblLuasDenah');
+    const container = document.getElementById('denahContainer');
+    const is3D = modeDenah === '3d';
+    const wallStroke = is3D ? 'stroke:#1e293b;stroke-width:4;' : 'stroke:#334155;stroke-width:2;';
+    const floorShadow = is3D ? 'filter:drop-shadow(-4px 6px 0px #94a3b8);' : '';
+
+    if (val === '90') {
+      judul.textContent = 'Denah Rumah 15m × 6m (Tipe 90)';
+      badge.textContent = '90 m²';
+      container.innerHTML = `
+        <svg viewBox="0 0 320 770" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+          <style>
+            .rm { fill:#fffbeb; ${wallStroke} }
+            .rm-km { fill:#fef3c7; ${wallStroke} }
+            .rm-wc { fill:#e0f2fe; ${wallStroke} }
+            .rm-dp { fill:#f1f5f9; ${wallStroke} }
+            .lbl { font-size:11px; font-weight:700; fill:#0f172a; text-anchor:middle; }
+            .dim { font-size:9px; fill:#64748b; text-anchor:middle; }
+          </style>
+
+          <rect x="10" y="10" width="300" height="125" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="6,3"/>
+          <text x="160" y="68" class="lbl">TERAS</text>
+          <text x="160" y="83" class="dim">6m × 2,5m</text>
+
+          <rect x="10" y="135" width="300" height="150" class="rm"/>
+          <text x="160" y="205" class="lbl">RUANG TAMU</text>
+          <text x="160" y="220" class="dim">6m × 3m</text>
+
+          <rect x="10" y="285" width="125" height="175" class="rm-km"/>
+          <text x="72" y="368" class="lbl">KAMAR 1</text>
+          <text x="72" y="383" class="dim">2,5m × 3,5m</text>
+
+          <rect x="135" y="285" width="175" height="175" class="rm"/>
+          <text x="222" y="368" class="lbl">RUANG KELUARGA</text>
+          <text x="222" y="383" class="dim">3,5m × 3m</text>
+
+          <rect x="10" y="460" width="125" height="150" class="rm-km"/>
+          <text x="72" y="530" class="lbl">KAMAR 2</text>
+          <text x="72" y="545" class="dim">2,5m × 3m</text>
+
+          <rect x="135" y="460" width="100" height="120" fill="#ecfdf5" style="${wallStroke}"/>
+          <text x="185" y="515" class="lbl">MUSHOLA</text>
+          <text x="185" y="530" class="dim">2m × 2,4m</text>
+
+          <rect x="235" y="460" width="75" height="120" fill="#f1f5f9" style="${wallStroke}"/>
+          <text x="272" y="515" class="lbl">GUDANG</text>
+          <text x="272" y="530" class="dim">1,5m × 2m</text>
+
+          <rect x="10" y="610" width="125" height="150" class="rm-km"/>
+          <text x="72" y="680" class="lbl">KAMAR 3</text>
+          <text x="72" y="695" class="dim">2,5m × 3m</text>
+
+          <rect x="135" y="580" width="175" height="125" class="rm-dp"/>
+          <text x="222" y="638" class="lbl">DAPUR</text>
+          <text x="222" y="653" class="dim">3,5m × 5,5m</text>
+
+          <rect x="235" y="705" width="75" height="55" class="rm-wc"/>
+          <text x="272" y="730" class="lbl">WC</text>
+          <text x="272" y="744" class="dim">1,5×1,3m</text>
+
+          <rect x="135" y="705" width="100" height="55" class="rm-dp"/>
+          <text x="185" y="735" class="dim">Area Cuci / Akses</text>
+        </svg>
+      `;
+    } else {
+      const sel = document.getElementById('kPresetUkuran');
+      const teks = sel.options[sel.selectedIndex].text;
+      const luas = document.getElementById('kLantaiLuas').value || 0;
+      judul.textContent = 'Denah ' + teks;
+      badge.textContent = luas + ' m²';
+      container.innerHTML = `
+        <svg viewBox="0 0 320 260" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
+          <rect x="10" y="10" width="300" height="60" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="5,3"/>
+          <text x="160" y="45" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">TERAS DEPAN</text>
+
+          <rect x="10" y="70" width="160" height="100" fill="#fffbeb" style="${wallStroke}"/>
+          <text x="90" y="122" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">RUANG TAMU / KEL.</text>
+
+          <rect x="170" y="70" width="140" height="100" fill="#fef3c7" style="${wallStroke}"/>
+          <text x="240" y="122" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 1</text>
+
+          <rect x="10" y="170" width="110" height="80" fill="#f1f5f9" style="${wallStroke}"/>
+          <text x="65" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">DAPUR</text>
+
+          <rect x="120" y="170" width="60" height="80" fill="#e0f2fe" style="${wallStroke}"/>
+          <text x="150" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">WC</text>
+
+          <rect x="180" y="170" width="130" height="80" fill="#fef3c7" style="${wallStroke}"/>
+          <text x="245" y="213" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">KAMAR TIDUR 2</text>
+        </svg>
+      `;
+    }
   }
 
   function hitungMaterial() {
@@ -840,4 +1002,3 @@
 </script>
 </body>
 </html>
-
