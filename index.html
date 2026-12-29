@@ -233,7 +233,7 @@
           <option value="custom">Custom (Edit Manual Sendiri)</option>
         </select>
         <div style="font-size:11px;color:var(--muted);margin-top:5px;">
-          Pilih tipe untuk mengisi otomatis fondasi, sloof, dinding, keramik, denah & luas borongan. Angka tetap bisa diedit manual.
+          Pilih tipe untuk mengisi otomatis fondasi, sloof, dinding, keramik, atap, denah & luas borongan. Angka tetap bisa diedit manual.
         </div>
       </div>
 
@@ -261,6 +261,15 @@
           <div><label>Bata Merah / bh</label><input type="number" id="pBata" value="850" oninput="hitungMaterial()" /></div>
           <div><label>Hebel 10cm / m³</label><input type="number" id="pHebelM3" value="650000" oninput="hitungMaterial()" /></div>
           <div><label>Keramik / dus</label><input type="number" id="pKeramikDus" value="60000" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-3">
+          <div><label>Kayu Blandar / btg</label><input type="number" id="pBlandar" value="180000" oninput="hitungMaterial()" /></div>
+          <div><label>Usuk / btg (4m)</label><input type="number" id="pUsuk" value="35000" oninput="hitungMaterial()" /></div>
+          <div><label>Reng / btg (4m)</label><input type="number" id="pReng" value="15000" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Genteng / biji</label><input type="number" id="pGenteng" value="2200" oninput="hitungMaterial()" /></div>
+          <div><label>Genteng Bubungan / bh</label><input type="number" id="pBubungan" value="8000" oninput="hitungMaterial()" /></div>
         </div>
       </div>
 
@@ -355,6 +364,46 @@
         </div>
       </div>
 
+      <!-- KALKULATOR ATAP KAYU -->
+      <div class="card">
+        <strong style="font-size:14px;">Kalkulator Atap (Blandar, Usuk, Reng & Genteng)</strong>
+        <div class="row-2">
+          <div><label>Panjang Atap (m)</label><input type="number" id="aPanjang" value="15" oninput="hitungMaterial()" /></div>
+          <div><label>Lebar Atap / Bentang (m)</label><input type="number" id="aLebar" value="6" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Overhang / Tritisan (m)</label><input type="number" step="0.1" id="aTritisan" value="0.8" oninput="hitungMaterial()" /></div>
+          <div><label>Jumlah Jalur Blandar</label>
+            <select id="aJalurBlandar" onchange="hitungMaterial()">
+              <option value="3" selected>3 Jalur (2 Pinggir + 1 Tengah)</option>
+              <option value="5">5 Jalur (2 Pinggir + 1 Tengah + 2 Gording)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div><label>Jarak Usuk (m)</label><input type="number" step="0.05" id="aJarakUsuk" value="0.5" oninput="hitungMaterial()" /></div>
+          <div><label>Jarak Reng (m)</label><input type="number" step="0.01" id="aJarakReng" value="0.23" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Isi Genteng per m²</label><input type="number" id="aGentengM2" value="18" oninput="hitungMaterial()" /></div>
+          <div><label>Kemiringan Atap (°)</label><input type="number" id="aSudut" value="30" oninput="hitungMaterial()" /></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Kayu Blandar (4m/btg)</div><div class="stat-val" id="resBlandar">0 btg</div></div>
+          <div class="stat-box"><div class="stat-label">Kayu Usuk (4m/btg)</div><div class="stat-val" id="resUsuk">0 btg</div></div>
+          <div class="stat-box"><div class="stat-label">Kayu Reng (4m/btg)</div><div class="stat-val" id="resReng">0 btg</div></div>
+          <div class="stat-box"><div class="stat-label">Genteng (+5% cadangan)</div><div class="stat-val" id="resGenteng">0 bh</div></div>
+        </div>
+        <div class="stat-box" style="margin-top:8px;">
+          <div class="stat-label">Genteng Bubungan / Nok (±3,5 bh/m) & Luas Atap Miring</div>
+          <div class="stat-val" id="resBubungan">0 bh • 0 m²</div>
+        </div>
+        <div class="total-est-box">
+          <span>Estimasi Biaya Atap</span>
+          <span id="costAtap">Rp 0</span>
+        </div>
+      </div>
+
       <!-- KALKULATOR TUKANG HARIAN & BORONGAN -->
       <div class="card">
         <strong style="font-size:14px;">Kalkulator Upah Tukang (Harian & Borongan)</strong>
@@ -395,7 +444,7 @@
       </div>
 
       <div class="card" style="background:#b45309;color:#fff;border:none;">
-        <div style="font-size:11px;opacity:0.9;">ESTIMASI MATERIAL (FONDASI + BESI + DINDING + KERAMIK)</div>
+        <div style="font-size:11px;opacity:0.9;">ESTIMASI MATERIAL (FONDASI + BESI + DINDING + KERAMIK + ATAP)</div>
         <div style="font-size:16px;font-weight:700;margin-top:2px;" id="costMatTotal">Rp 0</div>
         <div style="border-top:1px solid rgba(255,255,255,0.3);margin:8px 0;"></div>
         <div style="font-size:11px;opacity:0.9;" id="lblGrandTotal">TOTAL ESTIMASI (MATERIAL + UPAH TUKANG)</div>
@@ -403,7 +452,7 @@
       </div>
     </div>
 
-    <!-- TAB DENAH (2D / 3D ISOMETRIK + PILIHAN MODEL) -->
+    <!-- TAB DENAH (2D / 3D ISOMETRIK + PILIHAN MODEL + UKURAN TANAH) -->
     <div id="tab-denah" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -418,10 +467,11 @@
 
         <label style="margin-top:0;">Pilih Model / Variasi Denah</label>
         <select id="kLayoutDenah" onchange="renderDenah()" style="margin-bottom:8px;font-weight:600;background:#fff;">
-          <option value="A">Model A — Standar (Seimbang)</option>
-          <option value="B">Model B — Plus Mushola & Gudang</option>
+          <option value="A">Model A — Standar (Kamar Menyebar)</option>
+          <option value="B" selected>Model B — Plus Mushola & Gudang</option>
           <option value="C">Model C — Ruang Keluarga Luas (Open Space)</option>
         </select>
+
         <div class="row-2" style="margin-bottom:8px;">
           <div>
             <label style="margin-top:0;">Panjang Tanah (m)</label>
@@ -640,6 +690,12 @@
     document.getElementById('kLantaiLuas').value = data.l;
     document.getElementById('bLuas').value = data.l;
 
+    const [pRumah, lRumah] = data.dim.replace(',', '.').split('×').map(Number);
+    if (pRumah && lRumah) {
+      document.getElementById('aPanjang').value = Math.max(pRumah, lRumah);
+      document.getElementById('aLebar').value = Math.min(pRumah, lRumah);
+    }
+
     hitungMaterial();
     renderDenah();
   }
@@ -680,7 +736,7 @@
     renderDenah();
   }
 
-    function renderDenah() {
+  function renderDenah() {
     const val = document.getElementById('kPresetUkuran').value;
     const layout = document.getElementById('kLayoutDenah').value;
     const judul = document.getElementById('lblJudulDenah');
@@ -706,7 +762,7 @@
 
     judul.textContent = `Denah ${teks} — Model ${layout}`;
     badge.textContent = luas + ' m²';
-      
+
     const tanahP = Number(document.getElementById('inTanahP').value || P);
     const tanahL = Number(document.getElementById('inTanahL').value || L);
     const luasTanah = tanahP * tanahL;
@@ -740,7 +796,6 @@
             <text x="160" y="45" class="lbl">TERAS DEPAN</text>
             <text x="160" y="59" class="dim">${f(L)}m × ${f(pTeras)}m</text>
 
-            <!-- Baris 1: Kamar 1 (Kiri) & Ruang Tamu (Kanan) -->
             <rect x="10" y="85" width="135" height="120" class="rm-km"/>
             <text x="77" y="141" class="lbl">KAMAR 1</text>
             <text x="77" y="155" class="dim">${f(lKiri)}m × ${f(p1)}m</text>
@@ -749,7 +804,6 @@
             <text x="227" y="141" class="lbl">RUANG TAMU</text>
             <text x="227" y="155" class="dim">${f(lKanan)}m × ${f(p1)}m</text>
 
-            <!-- Baris 2: Ruang Keluarga (Kiri) & Kamar 2 (Kanan) -->
             <rect x="10" y="205" width="165" height="125" class="rm"/>
             <text x="92" y="263" class="lbl">RUANG KELUARGA</text>
             <text x="92" y="277" class="dim">${f(lKanan)}m × ${f(p2)}m</text>
@@ -758,7 +812,6 @@
             <text x="242" y="263" class="lbl">KAMAR 2</text>
             <text x="242" y="277" class="dim">${f(lKiri)}m × ${f(p2)}m</text>
 
-            <!-- Baris 3: Kamar 3 (Kiri), WC (Tengah), Dapur (Kanan) -->
             <rect x="10" y="330" width="135" height="120" class="rm-km"/>
             <text x="77" y="386" class="lbl">KAMAR 3</text>
             <text x="77" y="400" class="dim">${f(lKiri)}m × ${f(p3)}m</text>
@@ -805,7 +858,7 @@
       return;
     }
 
-        // === MODEL B: SESUAI DENAH ASLI (KAMAR 3 & 2 + GUDANG DI KIRI, KELUARGA + MUSHOLA + KAMAR 1 DI KANAN) ===
+    // === MODEL B: SESUAI DENAH ASLI ===
     if (layout === 'B') {
       const pTeras = 2.5, pTamu = 3.0, pKel = 3.0, pMs = 2.4, pK1 = 3.5, pBack = 2.2;
       const skalaP = P / (pTeras + pTamu + pKel + pMs + pK1 + pBack);
@@ -814,17 +867,14 @@
       container.innerHTML = `
         <svg viewBox="0 0 320 620" style="width:100%;max-width:300px;background:#fff;border:2px solid #334155;border-radius:8px;${floorShadow}">
           ${styleTag}
-          <!-- TERAS (DEPAN) -->
           <rect x="10" y="10" width="300" height="75" fill="#f8fafc" stroke="#334155" stroke-width="${is3D ? 3 : 2}" stroke-dasharray="6,3"/>
           <text x="160" y="45" class="lbl">TERAS</text>
           <text x="160" y="59" class="dim">${f(L)}m × ${s(pTeras)}m</text>
 
-          <!-- RUANG TAMU -->
           <rect x="10" y="85" width="300" height="90" class="rm"/>
           <text x="160" y="127" class="lbl">RUANG TAMU</text>
           <text x="160" y="141" class="dim">${f(L)}m × ${s(pTamu)}m</text>
 
-          <!-- SISI KIRI: KAMAR 3, LORONG, KAMAR 2, GUDANG -->
           <rect x="10" y="175" width="125" height="95" class="rm-km"/>
           <text x="72" y="219" class="lbl">KAMAR 3</text>
           <text x="72" y="233" class="dim">${f(L * 0.42)}m × ${s(pKel)}m</text>
@@ -840,11 +890,9 @@
           <text x="60" y="422" class="lbl">GUDANG</text>
           <text x="60" y="436" class="dim">${f(L * 0.33)}m × ${s(2.0)}m</text>
 
-          <!-- LORONG TENGAH -->
           <rect x="135" y="175" width="50" height="283" fill="#fffbeb" stroke="none"/>
           <rect x="110" y="393" width="75" height="65" fill="#fffbeb" stroke="none"/>
 
-          <!-- SISI KANAN: RUANG KELUARGA, MUSHOLA, KAMAR 1 -->
           <rect x="185" y="175" width="125" height="105" class="rm"/>
           <text x="247" y="224" class="lbl">R. KELUARGA</text>
           <text x="247" y="238" class="dim">${f(L * 0.42)}m × ${s(3.5)}m</text>
@@ -857,7 +905,6 @@
           <text x="247" y="403" class="lbl">KAMAR 1</text>
           <text x="247" y="417" class="dim">${f(L * 0.42)}m × ${s(pK1)}m</text>
 
-          <!-- BELAKANG: DAPUR (KIRI-TENGAH) & WC (KANAN) -->
           <rect x="10" y="458" width="215" height="152" class="rm-dp"/>
           <text x="117" y="530" class="lbl">DAPUR</text>
           <text x="117" y="544" class="dim">${f(L * 0.72)}m × ${s(pBack)}m</text>
@@ -869,7 +916,7 @@
       return;
     }
 
-    // === MODEL C: RUANG KELUARGA LUAS (OPEN SPACE, 2 KAMAR DI SAMPING) ===
+    // === MODEL C: RUANG KELUARGA LUAS (OPEN SPACE) ===
     const pTeras = P * 0.16, pOpen = P * 0.56, pBack = P * 0.28;
     const lKm = L * 0.42, lOpen = L * 0.58;
     container.innerHTML = `
@@ -900,7 +947,7 @@
         <text x="265" y="366" class="lbl">WC</text>
         <text x="265" y="380" class="dim">${f(L * 0.30)}m × ${f(pBack)}m</text>
       </svg>`;
-    }
+  }
 
   function hitungMaterial() {
     const pBatuTruk = Number(document.getElementById('pBatuTruk').value || 0);
@@ -980,7 +1027,45 @@
     document.getElementById('resSemenKeramik').textContent = semenKeramikSak + ' sak';
     document.getElementById('costKeramik').textContent = rp(costKeramik);
 
-    const totalMaterial = costFondasi + costBesi + costDinding + costKeramik;
+    // --- Atap Kayu (Blandar, Usuk, Reng & Genteng) ---
+    const aP = Number(document.getElementById('aPanjang').value || 0);
+    const aL = Number(document.getElementById('aLebar').value || 0);
+    const aTri = Number(document.getElementById('aTritisan').value || 0);
+    const aJalur = Number(document.getElementById('aJalurBlandar').value || 3);
+    const aJarakUsuk = Number(document.getElementById('aJarakUsuk').value || 0.5);
+    const aJarakReng = Number(document.getElementById('aJarakReng').value || 0.23);
+    const aGentengM2 = Number(document.getElementById('aGentengM2').value || 18);
+    const aSudut = Number(document.getElementById('aSudut').value || 30);
+
+    const pBlandar = Number(document.getElementById('pBlandar').value || 0);
+    const pUsuk = Number(document.getElementById('pUsuk').value || 0);
+    const pReng = Number(document.getElementById('pReng').value || 0);
+    const pGenteng = Number(document.getElementById('pGenteng').value || 0);
+    const pBubungan = Number(document.getElementById('pBubungan').value || 0);
+
+    const pTotalAtap = aP + (2 * aTri);
+    const lDatarTotal = aL + (2 * aTri);
+    const cosSudut = Math.cos((aSudut * Math.PI) / 180) || 0.866;
+    const panjangMiringSisi = (lDatarTotal / 2) / cosSudut;
+    const luasAtap = pTotalAtap * (panjangMiringSisi * 2);
+
+    const blandarBtg = Math.ceil((pTotalAtap * aJalur) / 4);
+    const jmlBarisUsuk = Math.ceil(pTotalAtap / aJarakUsuk) + 1;
+    const usukBtg = Math.ceil((jmlBarisUsuk * (panjangMiringSisi * 2)) / 4);
+    const jmlBarisReng = Math.ceil(panjangMiringSisi / aJarakReng) + 1;
+    const rengBtg = Math.ceil((jmlBarisReng * 2 * pTotalAtap) / 4);
+    const gentengBh = Math.ceil(luasAtap * aGentengM2 * 1.05);
+    const bubunganBh = Math.ceil(pTotalAtap * 3.5);
+    const costAtap = (blandarBtg * pBlandar) + (usukBtg * pUsuk) + (rengBtg * pReng) + (gentengBh * pGenteng) + (bubunganBh * pBubungan);
+
+    document.getElementById('resBlandar').textContent = blandarBtg + ' btg';
+    document.getElementById('resUsuk').textContent = usukBtg + ' btg';
+    document.getElementById('resReng').textContent = rengBtg + ' btg';
+    document.getElementById('resGenteng').textContent = gentengBh.toLocaleString('id-ID') + ' bh';
+    document.getElementById('resBubungan').textContent = `${bubunganBh} bh • ${luasAtap.toFixed(1)} m²`;
+    document.getElementById('costAtap').textContent = rp(costAtap);
+
+    const totalMaterial = costFondasi + costBesi + costDinding + costKeramik + costAtap;
     document.getElementById('costMatTotal').textContent = rp(totalMaterial);
 
     // --- Upah Tukang (Harian / Borongan) ---
@@ -1145,3 +1230,4 @@
 </script>
 </body>
 </html>
+
